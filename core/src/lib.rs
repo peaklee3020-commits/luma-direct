@@ -15,6 +15,7 @@ mod protocol;
 mod session;
 mod still;
 mod udp;
+mod update;
 
 mod input_queue;
 mod overlay;
