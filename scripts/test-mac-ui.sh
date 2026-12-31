@@ -27,7 +27,7 @@ if [[ "$imports" == *_SecItem* || "$imports" == *_CGEventPost* ]]; then
 fi
 cd "$out"
 HOME="$work/home" CFFIXED_USER_HOME="$work/home" TMPDIR="$work/temp" LUMA_TEST_OFFLINE=1 "$work/preview"
-for name in files files-ready files-empty settings ui narrow nearby vpn vpn-narrow vault-unavailable sharing duplex duplex-narrow web web-sharing \
+for name in files files-ready files-empty settings ui update narrow nearby vpn vpn-narrow vault-unavailable sharing duplex duplex-narrow web web-sharing \
             session-settings session-settings-narrow session-web session-files session-access session-return display-tabs; do
     test -s "target/mac-$name.png"
 done

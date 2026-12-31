@@ -38,7 +38,7 @@ if [[ "${1:-}" == --setup ]];then
     [[ "$(readlink "$WINEPREFIX/dosdevices/c:")" == ../drive_c && ! -L "$WINEPREFIX/drive_c" ]] ||
         { echo 'Expected Wine C: mapped to a private drive_c';exit 1; }
     [[ -z "$(find "$home" -type l -print -quit)" ]] || { echo 'Unexpected profile link';exit 1; }
-    package=${2:-dist/Luma-Direct-0.4.16-Windows-x64-Setup.exe}
+    package=${2:-dist/Luma-Direct-0.4.17-Windows-x64-Setup.exe}
     test -s "$package"
     mkdir -p target
     x86_64-w64-mingw32-clang++ -std=c++20 -O2 -Wall -Wextra -Werror -static -s -municode \
@@ -65,7 +65,7 @@ if [[ "${1:-}" == --setup ]];then
 fi
 x86_64-w64-mingw32-clang++ -std=c++20 -O2 -static -s -municode -DLUMA_TEST_HD_SECONDS="$hdSeconds" \
     tests/windows-ui.cpp -lgdi32 -o target/test-ui.exe
-"$WINE" dist/Luma-Direct-0.4.16-Windows-x64-Setup.exe /S
+"$WINE" dist/Luma-Direct-0.4.17-Windows-x64-Setup.exe /S
 cmp target/native/LumaDirect.exe "$dest/LumaDirect.exe"
 test -e "$home/Desktop/Luma Direct.lnk"
 cmp target/THIRD_PARTY.txt "$dest/THIRD_PARTY.txt"

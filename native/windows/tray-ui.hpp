@@ -157,6 +157,8 @@ HMENU App::trayMenu() const {
     }
     line();
     item(tray::Home, L"显示主页");
+    if (updater)
+        item(SoftwareUpdates, updater->read().available() ? L"有可用更新…" : L"检查更新…");
     if (viewer && outbound.active())
         item(tray::Desktop, L"返回远程桌面");
     SetMenuDefaultItem(menu, preferViewer && viewer && outbound.active() ? tray::Desktop : tray::Home, FALSE);

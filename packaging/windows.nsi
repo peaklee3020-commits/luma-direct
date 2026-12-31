@@ -1,10 +1,11 @@
 Unicode true
 !include "MUI2.nsh"
+!include "FileFunc.nsh"
 !include "login.nsh"
 !define PRODUCT "Luma Direct"
 !define APPKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\LumaDirect"
 Name "${PRODUCT}"
-OutFile "..\dist\Luma-Direct-0.4.16-Windows-x64-Setup.exe"
+OutFile "..\dist\Luma-Direct-0.4.17-Windows-x64-Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\Luma Direct"
 InstallDirRegKey HKCU "${APPKEY}" "InstallLocation"
 AllowRootDirInstall false
@@ -19,12 +20,15 @@ Var Legacy
 Var Problem
 Var Stamp
 Var Owned
+Var Updating
+Var Stage
+Var Destination
 SetCompressor /SOLID lzma
-BrandingText "Luma Direct  0.4.16"
-VIProductVersion "0.4.16.0"
+BrandingText "Luma Direct  0.4.17"
+VIProductVersion "0.4.17.0"
 VIAddVersionKey "ProductName" "Luma Direct"
 VIAddVersionKey "FileDescription" "Luma Direct Setup"
-VIAddVersionKey "FileVersion" "0.4.16"
+VIAddVersionKey "FileVersion" "0.4.17"
 VIAddVersionKey "LegalCopyright" "Luma Direct"
 !define MUI_ICON "..\assets\Luma.ico"
 !define MUI_UNICON "..\assets\Luma.ico"
@@ -57,7 +61,7 @@ Function DisplayDriverSetup
  InitPluginsDir
  ClearErrors
  SetOutPath "$PLUGINSDIR"
- File "/oname=LumaDisplaySetup.exe" "..\dist\Luma-Direct-0.4.16-Windows-x64-Display-Setup.exe"
+ File "/oname=LumaDisplaySetup.exe" "..\dist\Luma-Direct-0.4.17-Windows-x64-Display-Setup.exe"
  IfErrors failed
  ExecShellWait "runas" "$PLUGINSDIR\LumaDisplaySetup.exe"
  IfErrors failed done
@@ -169,6 +173,30 @@ Function .onInit
     StrCpy $INSTDIR "$0" "" $1
  ${EndIf}
  !insertmacro ReadRegistration
+ StrCpy $Updating 0
+ IfSilent 0 normal
+ ${GetParameters} $0
+ ClearErrors
+ ${GetOptions} "$0" "/LUMAUPDATE=" $1
+ IfErrors normal
+ ; Only an existing registered installation can be updated in place.
+ ${If} $Previous == ""
+ ${OrIf} $Previous != $INSTDIR
+    SetErrorLevel 2
+    Abort
+ ${EndIf}
+ StrCpy $Updating 1
+ IntOp $1 $1 + 0
+ System::Call 'kernel32::OpenProcess(i 0x100000, i 0, i r1)p.r2'
+ ${If} $2 P<> 0
+    System::Call 'kernel32::WaitForSingleObject(p r2, i 30000)i.r3'
+    System::Call 'kernel32::CloseHandle(p r2)'
+    ${If} $3 != 0
+        SetErrorLevel 2
+        Abort
+    ${EndIf}
+ ${EndIf}
+normal:
 FunctionEnd
 
 !macro VerifySlot FILE
@@ -257,6 +285,22 @@ FunctionEnd
  ${EndIf}
 !macroend
 
+; All changes are confined to the same volume and to the three tracked files.
+; Retain the old bytes until the new binary has passed its offline check and launched.
+!macro UpdateSlot FILE SLOT
+ ClearErrors
+ Rename "$INSTDIR\${FILE}" "$Stage\${SLOT}"
+ IfErrors updateFailed
+ Rename "$Stage\${FILE}" "$INSTDIR\${FILE}"
+ IfErrors updateFailed
+!macroend
+
+!macro RollbackSlot FILE SLOT
+ ${If} ${FileExists} "$Stage\${SLOT}"
+    System::Call 'kernel32::MoveFileExW(w "$Stage\${SLOT}", w "$INSTDIR\${FILE}", i 1)i.r1'
+ ${EndIf}
+!macroend
+
 Section "Luma Direct"
  Call CheckDestination
  !insertmacro RejectProblem
@@ -266,16 +310,51 @@ Section "Luma Direct"
  ${ElseIf} ${FileExists} "$INSTDIR\*.*"
     StrCpy $Created 0
  ${EndIf}
+ StrCpy $Destination "$INSTDIR"
+ ${If} $Updating = 1
+    ClearErrors
+    GetTempFileName $Stage "$INSTDIR"
+    IfErrors updateStartFailed
+    Delete "$Stage"
+    CreateDirectory "$Stage"
+    IfErrors updateStartFailed
+    StrCpy $Destination "$Stage"
+ ${EndIf}
  ClearErrors
- SetOutPath "$INSTDIR"
+ SetOutPath "$Destination"
+ IfErrors writeFailure
  File "..\target\native\LumaDirect.exe"
  File "..\target\THIRD_PARTY.txt"
- WriteUninstaller "$INSTDIR\Uninstall.exe"
+ WriteUninstaller "$Destination\Uninstall.exe"
  ${If} ${Errors}
+writeFailure:
+    ${If} $Updating = 1
+       Goto updateFailed
+    ${EndIf}
     SetErrorLevel 2
     Abort "无法写入安装文件。请检查目标文件夹的权限和可用空间。"
  ${EndIf}
 
+ ${If} $Updating = 1
+    SetOutPath "$INSTDIR"
+    ClearErrors
+    ExecWait '"$Stage\LumaDirect.exe" --check-install' $0
+    IfErrors updateFailed
+    ${If} $0 != 0
+        Goto updateFailed
+    ${EndIf}
+    !insertmacro UpdateSlot "THIRD_PARTY.txt" "notice.old"
+    !insertmacro UpdateSlot "Uninstall.exe" "remove.old"
+    !insertmacro UpdateSlot "LumaDirect.exe" "luma.old"
+    ClearErrors
+    Exec '"$INSTDIR\LumaDirect.exe" --relaunch-after-update'
+    IfErrors updateFailed
+    Delete "$Stage\luma.old"
+    Delete "$Stage\remove.old"
+    Delete "$Stage\notice.old"
+    RMDir "$Stage"
+    Goto register
+ ${EndIf}
  ${If} $Previous != ""
     !insertmacro ManageLumaShortcut "$SMPROGRAMS\Luma Direct.lnk" "$Previous\LumaDirect.exe" Application "$INSTDIR"
     !insertmacro ManageLumaShortcut "$DESKTOP\Luma Direct.lnk" "$Previous\LumaDirect.exe" Application "$INSTDIR"
@@ -287,9 +366,10 @@ Section "Luma Direct"
  ${EndIf}
  !insertmacro Link "$SMPROGRAMS\Luma Direct.lnk"
  !insertmacro Link "$DESKTOP\Luma Direct.lnk"
+register:
  WriteRegStr HKCU "${APPKEY}" "DisplayName" "${PRODUCT}"
  WriteRegStr HKCU "${APPKEY}" "InstallLocation" "$INSTDIR"
- WriteRegStr HKCU "${APPKEY}" "DisplayVersion" "0.4.16"
+ WriteRegStr HKCU "${APPKEY}" "DisplayVersion" "0.4.17"
  WriteRegStr HKCU "${APPKEY}" "DisplayIcon" "$INSTDIR\LumaDirect.exe"
  WriteRegStr HKCU "${APPKEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
  WriteRegDWORD HKCU "${APPKEY}" "NoModify" 1
@@ -299,6 +379,21 @@ Section "Luma Direct"
  !insertmacro Track "THIRD_PARTY.txt"
  !insertmacro Track "Uninstall.exe"
  WriteRegDWORD HKCU "${APPKEY}" "TrackedFiles" 1
+ Goto done
+updateFailed:
+ SetOutPath "$INSTDIR"
+ !insertmacro RollbackSlot "LumaDirect.exe" "luma.old"
+ !insertmacro RollbackSlot "Uninstall.exe" "remove.old"
+ !insertmacro RollbackSlot "THIRD_PARTY.txt" "notice.old"
+ Delete "$Stage\LumaDirect.exe"
+ Delete "$Stage\THIRD_PARTY.txt"
+ Delete "$Stage\Uninstall.exe"
+ RMDir "$Stage"
+updateStartFailed:
+ Exec '"$INSTDIR\LumaDirect.exe" --update-failed'
+ SetErrorLevel 2
+ Abort
+done:
 SectionEnd
 
 Function un.onInit

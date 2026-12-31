@@ -544,7 +544,7 @@ struct Report {
         }
         text(dc, title, 27, 428, 664, 26, 15, issue ? warn : ink, true);
         text(dc, detail, 27, 455, 664, 22, 13, muted);
-        text(dc, L"Luma Direct    /    0.4.16", 27, 499, 310, 36, 12, muted);
+        text(dc, L"Luma Direct    /    0.4.17", 27, 499, 310, 36, 12, muted);
     }
     void button(HDC dc, bool primary, bool enabled, bool pressed, bool focus) const {
         const auto background = !enabled  ? line

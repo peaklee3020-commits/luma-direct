@@ -25,10 +25,10 @@ if [[ "$mode" != win ]]; then
     /usr/bin/strip -x "$contents/MacOS/LumaDirect"
     ln -sfn /Applications "$root/Applications"
     plutil -lint "$contents/Info.plist"
-    codesign --force --sign "${MAC_IDENTITY:--}" --options runtime "$root/Luma Direct.app"
+    scripts/mac-sign.sh sign "$root/Luma Direct.app"
     codesign --verify --deep --strict --verbose=2 "$root/Luma Direct.app"
     lipo "$contents/MacOS/LumaDirect" -verify_arch arm64 x86_64
-    dmg="dist/Luma-Direct-0.4.16-macOS-Universal.dmg"
+    dmg="dist/Luma-Direct-0.4.17-macOS-Universal.dmg"
     hdiutil create -ov -volname "Luma Direct" -fs HFS+ -format UDZO -srcfolder "$root" "$dmg"
     hdiutil verify "$dmg"
 fi

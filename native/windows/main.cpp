@@ -12,6 +12,9 @@
 #include "../shared/keyboard.hpp"
 #include "resource.h"
 #include "tray.hpp"
+#include "../shared/update-ui.hpp"
+#include "update-install.hpp"
+#include "update-fetch.hpp"
 #include <commctrl.h>
 #include <shellapi.h>
 #include <windowsx.h>
@@ -19,6 +22,7 @@
 #include <array>
 #include <optional>
 #include <cwctype>
+#include <ctime>
 #include <sstream>
 #include <iomanip>
 
@@ -56,6 +60,7 @@ bool saveBinding(const std::string& key) {
 #endif
 namespace {
 constexpr UINT tickId = 12, retryId = 13, addressId = 83;
+constexpr UINT updateId = 84;
 enum {
     Peer = 200,
     Pin,
@@ -97,6 +102,7 @@ enum {
     ShowViewer,
     ManageSessions,
     ParkHome,
+    SoftwareUpdates = UPDATE_ENTRY,
     MinimizeView = 248,
     CompatibleDisplay = VIEW_COMPATIBLE_DISPLAY,
     TabBase = 250,
@@ -123,7 +129,22 @@ wstring rawText(HWND w) {
 wstring text(HWND w) {
     return trim(rawText(w));
 }
+// Options are constructed before wWinMain. Keep the installer's isolated
+// preflight out of the user's settings even during static initialization.
+bool installCheckOnly() {
+    static const bool check = [] {
+        int count = 0;
+        auto args = CommandLineToArgvW(GetCommandLineW(), &count);
+        const bool result = args && count == 2 && !wcscmp(args[1], L"--check-install");
+        if (args)
+            LocalFree(args);
+        return result;
+    }();
+    return check;
+}
 wstring getTarget() {
+    if (installCheckOnly())
+        return {};
     wchar_t value[256]{};
     DWORD size = sizeof(value);
     if (RegGetValueW(HKEY_CURRENT_USER, store, L"PeerFilter", RRF_RT_REG_SZ, nullptr, value, &size) !=
@@ -132,6 +153,8 @@ wstring getTarget() {
     return value;
 }
 unsigned getNumber(const wchar_t* name, unsigned def, unsigned maximum) {
+    if (installCheckOnly())
+        return def;
     DWORD n = 0, size = sizeof(n);
     if (RegGetValueW(HKEY_CURRENT_USER, store, name, RRF_RT_REG_DWORD, nullptr, &n, &size) != ERROR_SUCCESS ||
         n > maximum)
@@ -360,6 +383,12 @@ struct App {
     Vault vault, draft;
     bool ready = false, locked = false, canTrust = false, retrying = false;
     bool editing = false;
+    std::unique_ptr<updates::Client> updater;
+    bool updateRequested = false;
+    bool updateBusy() const;
+    void checkRelease();
+    void pollUpgrade(HWND dialog = nullptr);
+    void showUpdates();
     unsigned retryDelay = 0, enrollment = 0, draftEnrollment = 0;
     std::vector<wstring> history;
     std::vector<ShareChoice> shareChoices;
@@ -1009,11 +1038,15 @@ INT_PTR CALLBACK consentProc(HWND w, UINT msg, WPARAM wp, LPARAM) {
 #include "transfer-ui.hpp"
 #include "web-ui.hpp"
 #include "shared-panel.hpp"
+#include "update-ui.hpp"
 void App::command(int id) {
     if (exitAfter || deviceCommand(id))
         return;
     auto& link = outbound.link;
     switch (id) {
+    case SoftwareUpdates:
+        showUpdates();
+        break;
     case tray::Exit:
         quit();
         break;
@@ -1729,6 +1762,12 @@ LRESULT CALLBACK homeProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         app.create();
 #if !defined(LUMA_UI_TEST) && !defined(LUMA_VAULT_TEST)
         resumeClipboardCache();
+        if (!getenv("LUMA_TEST_OFFLINE")) {
+            updates::cleanInstaller();
+            app.updater = std::make_unique<updates::Client>(LD_WINDOWS, updates::fetchWindows,
+                                                            updates::stageWindows);
+            SetTimer(hwnd, updateId, 15000, nullptr);
+        }
 #endif
         EnumChildWindows(hwnd, guardDashboardChild, 0);
         app.trayIcon.attach(hwnd, app.instance, app.icon);
@@ -1839,6 +1878,10 @@ LRESULT CALLBACK homeProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         return 0;
     case WM_TIMER:
 #if !defined(LUMA_UI_TEST) && !defined(LUMA_VAULT_TEST)
+        if (wp == updateId) {
+            app.pollUpgrade();
+            return 0;
+        }
         if (wp == addressId && ld_file_cache_watching())
             ld_file_cache_idle(GetClipboardSequenceNumber());
 #endif
@@ -1864,6 +1907,7 @@ LRESULT CALLBACK homeProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         app.park(hwnd);
         return 0;
     case WM_DESTROY:
+        app.updater.reset();
         app.trayIcon.detach();
         app.finder.reset();
         PostQuitMessage(0);
@@ -1964,7 +2008,13 @@ int run(HINSTANCE instance) {
 }
 } // namespace
 } // namespace luma
-int WINAPI wWinMain(HINSTANCE h, HINSTANCE, LPWSTR, int) {
+int WINAPI wWinMain(HINSTANCE h, HINSTANCE, LPWSTR arguments, int) {
+    if (luma::installCheckOnly()) {
+        // An in-memory vault and the embedded UI resources only. No user
+        // registry, DPAPI, driver, singleton, capture, or network activity.
+        luma::Vault empty(ld_vault_open(nullptr, 0));
+        return empty && FindResourceW(h, MAKEINTRESOURCEW(UPDATE_DIALOG), RT_DIALOG) ? 0 : 1;
+    }
     HANDLE singleton = CreateMutexW(nullptr, FALSE, L"Local\\LumaDirect.Desktop.Access.v2");
     if (!singleton) {
         MessageBoxW(nullptr, L"无法独占访问配置。请退出其他 Luma Direct 窗口后重试。", L"Luma Direct",
@@ -1983,6 +2033,9 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE, LPWSTR, int) {
         CloseHandle(singleton);
         return 0;
     }
+    if (arguments && !wcscmp(arguments, L"--update-failed"))
+        MessageBoxW(nullptr, L"升级未完成，已重新打开原版本。请检查磁盘空间或稍后再试。",
+                    L"Luma Direct · 软件更新", MB_ICONWARNING | MB_OK);
     int rc = luma::run(h);
     CloseHandle(singleton);
     return rc;

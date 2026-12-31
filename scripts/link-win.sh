@@ -13,4 +13,4 @@ rc=${WIN_RC:-x86_64-w64-mingw32-windres}
   "$OPUS_ROOT/opus-build-win/.libs/libopus.a" -lwindowscodecs -lksuser "$OPENH264/libopenh264.a" target/x86_64-pc-windows-gnullvm/release/libluma_direct.a \
   -ld3d11 -ldxgi -ldxguid -lmfplat -lmfuuid -lmf -lwmcodecdspuuid -lwinmm -lole32 -loleaut32 \
   -luuid -lgdi32 -lcomctl32 -limm32 -lws2_32 -luserenv -lbcrypt -lntdll -ladvapi32 -lcrypt32 -liphlpapi \
-  -lsecur32 -lkernel32 -lshell32 "$@" -o target/native/LumaDirect.exe
+  -lsecur32 -lkernel32 -lshell32 -lwinhttp "$@" -o target/native/LumaDirect.exe

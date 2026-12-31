@@ -7,7 +7,7 @@ import gzip
 from pathlib import Path
 import tarfile
 
-name = 'Luma-Direct-0.4.16'
+name = 'Luma-Direct-0.4.17'
 files = [Path(p) for p in ('.gitignore', '.gitattributes', '.clang-format', 'Cargo.toml',
                           'Cargo.lock', 'LICENSE', 'README.md', 'README.en.md',
                           'CHANGELOG.md', 'CONTRIBUTING.md', 'SECURITY.md',
