@@ -1,0 +1,20 @@
+1920x1080 @60 H264 127.0.0.1 · 本机 · UDP / QUIC
+sampled Y-PSNR 118.1 dB HW encode/decode 1/1, 360 encoded, 360 decoded, 0 errors, 59.9 fps, p50/p95 16.29/20.89 ms
+video stats sent drops=0 received drops=0
+1920x1080 @60 HEVC 127.0.0.1 · 本机 · TCP / TLS
+sampled Y-PSNR 71.7 dB HW encode/decode 1/1, 360 encoded, 360 decoded, 0 errors, 59.9 fps, p50/p95 7.37/12.04 ms
+video stats sent drops=0 received drops=0
+1920x1080 @120 H264 127.0.0.1 · 本机 · UDP / QUIC
+sampled Y-PSNR 51.4 dB HW encode/decode 1/1, 720 encoded, 720 decoded, 0 errors, 119.3 fps, p50/p95 8.46/20.94 ms
+video stats sent drops=0 received drops=0
+2560x1440 @120 HEVC 127.0.0.1 · 本机 · UDP / QUIC
+sampled Y-PSNR 68.5 dB HW encode/decode 1/1, 720 encoded, 720 decoded, 0 errors, 119.7 fps, p50/p95 8.79/12.75 ms
+video stats sent drops=0 received drops=0
+3840x2160 @60 HEVC 127.0.0.1 · 本机 · UDP / QUIC
+sampled Y-PSNR 70.8 dB HW encode/decode 1/1, 360 encoded, 360 decoded, 0 errors, 59.5 fps, p50/p95 18.12/36.36 ms
+video stats sent drops=0 received drops=0
+3840x2160 @120 HEVC 127.0.0.1 · 本机 · UDP / QUIC
+sampled Y-PSNR 68.7 dB HW encode/decode 1/1, 720 encoded, 720 decoded, 0 errors, 86.5 fps, p50/p95 24.86/26.37 ms
+video stats sent drops=0 received drops=0
+Mac renderer received 32, interpolated 29, submitted 61
+PASS AppKit video presentation, local F9 interpolation and F10 mute, Command+A -> Ctrl+A, reset on focus loss

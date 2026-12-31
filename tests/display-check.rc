@@ -1,0 +1,26 @@
+#pragma code_page(65001)
+#include <windows.h>
+LANGUAGE LANG_NEUTRAL, SUBLANG_NEUTRAL
+101 ICON "../assets/Luma.ico"
+1 RT_MANIFEST "../native/windows/app.manifest"
+201 RCDATA "../target/display-check/target/stripe-replay.h264"
+202 RCDATA "../target/display-check/target/stripe-replay.hevc"
+1 VERSIONINFO
+FILEVERSION 0,4,15,0
+PRODUCTVERSION 0,4,15,0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+ BLOCK "StringFileInfo" BEGIN
+  BLOCK "080404b0" BEGIN
+   VALUE "FileDescription", "Luma Direct 离线显示检测"
+   VALUE "FileVersion", "0.4.15"
+   VALUE "ProductName", "Luma Display Check"
+   VALUE "ProductVersion", "0.4.15"
+   VALUE "OriginalFilename", "Luma-Display-Check.exe"
+  END
+ END
+ BLOCK "VarFileInfo" BEGIN
+  VALUE "Translation", 0x804, 1200
+ END
+END

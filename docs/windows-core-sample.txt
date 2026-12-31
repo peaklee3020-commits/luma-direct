@@ -1,0 +1,36 @@
+running 30 tests
+test auth::tests::mutual_confirmation ... ok
+test exchange::tests::audio_queue_prioritizes_recent_packets ... ok
+test exchange::tests::clipboard_backpressure_and_superseding_copy ... ok
+test exchange::tests::clipboard_only_commits_complete_valid_objects ... ok
+test lan::tests::only_current_local_offers_are_selectable ... ok
+test lan::tests::receives_real_udp_and_obeys_caller_capacity ... ok
+test net::tests::numeric_endpoint_only ... ok
+test protocol::tests::limits_and_view_only_are_enforced ... ok
+test protocol::tests::mappings_are_reversible ... ok
+test protocol::tests::reject_oversize_before_reading_body ... ok
+test session::recovery::a_short_stall_does_not_collapse_the_bitrate ... ok
+test session::recovery::broken_reference_chain_needs_a_key ... ok
+test session::recovery::congestion_backs_off_and_recovers ... ok
+test session::recovery::credit_release_waits_for_decoder_and_preserves_order ... ok
+test session::recovery::decoder_stall_is_bounded ... ok
+test session::recovery::five_bad_codes_never_reach_consent ... ok
+test session::recovery::unused_capacity_is_not_a_reason_to_lower_quality ... ok
+test session::tests::conditions::quic_recovers_from_loss_and_jitter ... lost 41 datagrams including 300 ms outage, frames 208/208 (after recovery 105), max pending 4, inputs 2100/2100, keys 44, lowest target 8954 kbps
+ok
+test session::tests::conditions::quic_recovers_with_concurrent_audio_clipboard_and_input ... mixed desktop + audio 333/420 packets (168 after recovery), clipboard 1044000 + 1044000 bytes intact, input delivery median 12 ms, p95 778 ms incl. outage
+lost 25 datagrams including 300 ms outage, frames 177/177 (after recovery 102), max pending 4, inputs 2054/2054, keys 44, lowest target 8068 kbps
+ok
+test session::tests::extended::clipboard_duplex_audio_quic_and_tcp ... ok
+test session::tests::extended::five_invalid_attempts_pause_unattended_access ... ok
+test session::tests::extended::neither_peer_can_expand_permissions ... ok
+test session::tests::extended::password_trust_reload_revoke_and_rotate ... ok
+test session::tests::extended::temporary_code_expires_but_unattended_listener_stays_available ... ok
+test session::tests::fallback_and_view_only ... ok
+test session::tests::ipv6_real_io ... ok
+test session::tests::tcp_punch_loopback ... ok
+test session::tests::tcp_real_io ... ok
+test session::tests::udp_punch_loopback ... ok
+test session::tests::udp_real_io ... ok
+
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.25s

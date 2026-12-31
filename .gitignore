@@ -1,0 +1,15 @@
+.tools/
+target/
+dist/
+.DS_Store
+*.dSYM/
+*.log
+.env
+.env.*
+*.p12
+*.pfx
+*.key
+*.pem
+*.mobileprovision
+__pycache__/
+*.py[cod]

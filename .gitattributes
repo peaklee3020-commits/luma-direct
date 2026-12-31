@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.icns binary
+*.ico binary
+*.png binary
+*.html linguist-documentation
+docs/** linguist-documentation
+docs/THIRD_PARTY.txt linguist-generated -whitespace

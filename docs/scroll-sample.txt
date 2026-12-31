@@ -1,0 +1,38 @@
+0.2.0
+t= 1s received= 55 rtt=  9 ms target=18000 kbps
+t= 2s received=109 rtt= 48 ms target=14760 kbps
+t= 3s received=159 rtt= 38 ms target=12103 kbps
+t= 4s received=204 rtt= 41 ms target= 9924 kbps
+t= 5s received=249 rtt= 50 ms target= 8137 kbps
+t= 6s received=293 rtt= 34 ms target= 6672 kbps
+t= 7s received=337 rtt= 46 ms target= 5471 kbps
+t= 8s received=383 rtt= 33 ms target= 4486 kbps
+t= 9s received=428 rtt= 41 ms target= 3678 kbps
+t=10s received=474 rtt= 40 ms target= 3015 kbps
+t=11s received=518 rtt= 41 ms target= 2472 kbps
+t=12s received=564 rtt= 47 ms target= 2027 kbps
+t=13s received=608 rtt= 37 ms target= 2000 kbps
+t=14s received=654 rtt= 39 ms target= 2000 kbps
+t=15s received=700 rtt= 41 ms target= 2000 kbps
+Scroll H.264 HW 1/1, actual 6.03 Mbps, sampled Y-PSNR 36.07 dB
+Capture slots skipped: encoder 0, network 199, retries disabled
+Shaped TCP 1080p60  701/900 frames decoded  46.73 fps  gap p50/p95 18.10/39.22 ms  capture-to-decode p50/p95 33.75/42.31 ms  final target 2000 kbps
+0.3.1
+t= 1s received= 56 rtt= 11 ms target=18000 kbps
+t= 2s received=110 rtt= 50 ms target=14760 kbps
+t= 3s received=167 rtt= 37 ms target=12103 kbps
+t= 4s received=227 rtt= 46 ms target=11013 kbps
+t= 5s received=287 rtt= 49 ms target=12138 kbps
+t= 6s received=347 rtt= 35 ms target=13263 kbps
+t= 7s received=406 rtt= 46 ms target=14388 kbps
+t= 8s received=466 rtt= 36 ms target=15513 kbps
+t= 9s received=526 rtt= 40 ms target=16638 kbps
+t=10s received=586 rtt= 41 ms target=17763 kbps
+t=11s received=645 rtt= 42 ms target=18000 kbps
+t=12s received=705 rtt= 49 ms target=18000 kbps
+t=13s received=764 rtt= 36 ms target=18000 kbps
+t=14s received=824 rtt= 51 ms target=18000 kbps
+t=15s received=884 rtt= 39 ms target=18000 kbps
+Scroll H.264 HW 1/1, actual 6.27 Mbps, sampled Y-PSNR 45.62 dB
+Capture slots skipped: encoder 0, network 13, retries enabled
+Shaped TCP 1080p60  887/900 frames decoded  59.13 fps  gap p50/p95 16.35/24.21 ms  capture-to-decode p50/p95 40.14/49.17 ms  final target 18000 kbps

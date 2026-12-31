@@ -1,0 +1,10 @@
+1920x1080 @120 H264 127.0.0.1 · 本机 · UDP / QUIC
+sampled Y-PSNR 51.4 dB Mixed: 6001/6004 Opus blocks decoded, 30017/30017 moves, 242 keys, input p50/p95 2.02/2.68 ms, 60 clipboard transfers (55200000 bytes)
+HW encode/decode 1/1, 7200 encoded, 7200 decoded, 0 errors, 119.9 fps, p50/p95 16.56/21.44 ms
+video stats sent drops=0 received drops=0
+1920x1080 @120 H264 127.0.0.1 · 本机 · TCP / TLS
+sampled Y-PSNR 51.4 dB Mixed: 6002/6004 Opus blocks decoded, 30017/30017 moves, 242 keys, input p50/p95 2.02/2.59 ms, 60 clipboard transfers (55200000 bytes)
+HW encode/decode 1/1, 7200 encoded, 7200 decoded, 0 errors, 119.9 fps, p50/p95 16.56/21.28 ms
+video stats sent drops=0 received drops=0
+Mac renderer received 32, interpolated 29, submitted 61
+PASS AppKit video presentation, local F9 interpolation and F10 mute, Command+A -> Ctrl+A, reset on focus loss

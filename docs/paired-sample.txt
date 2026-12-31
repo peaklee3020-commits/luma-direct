@@ -1,0 +1,105 @@
+paired run 1
+t= 1s received= 56 rtt=  9 ms target=18000 kbps
+t= 2s received=108 rtt= 50 ms target=14760 kbps
+t= 3s received=160 rtt= 37 ms target=12103 kbps
+t= 4s received=208 rtt= 45 ms target= 9924 kbps
+t= 5s received=255 rtt= 48 ms target= 8137 kbps
+t= 6s received=303 rtt= 35 ms target= 6672 kbps
+t= 7s received=351 rtt= 45 ms target= 5471 kbps
+t= 8s received=400 rtt= 33 ms target= 4486 kbps
+t= 9s received=444 rtt= 40 ms target= 3678 kbps
+t=10s received=494 rtt= 41 ms target= 3015 kbps
+t=11s received=537 rtt= 42 ms target= 2472 kbps
+t=12s received=584 rtt= 46 ms target= 2027 kbps
+t=13s received=630 rtt= 37 ms target= 2000 kbps
+t=14s received=677 rtt= 37 ms target= 2000 kbps
+t=15s received=724 rtt= 39 ms target= 2000 kbps
+Capture slots skipped: encoder 0, network 174, retries disabled
+Shaped TCP 1080p60  726/900 frames decoded  48.40 fps  gap p50/p95 17.46/35.55 ms  capture-to-decode p50/p95 31.99/40.41 ms  final target 2000 kbps
+t= 1s received= 56 rtt=  9 ms target=18000 kbps
+t= 2s received=109 rtt= 52 ms target=14760 kbps
+t= 3s received=168 rtt= 39 ms target=13431 kbps
+t= 4s received=226 rtt= 44 ms target=12222 kbps
+t= 5s received=285 rtt= 50 ms target=11122 kbps
+t= 6s received=345 rtt= 36 ms target=12247 kbps
+t= 7s received=404 rtt= 55 ms target=13372 kbps
+t= 8s received=464 rtt= 34 ms target=14497 kbps
+t= 9s received=524 rtt= 52 ms target=15622 kbps
+t=10s received=584 rtt= 40 ms target=16747 kbps
+t=11s received=643 rtt= 42 ms target=17872 kbps
+t=12s received=703 rtt= 51 ms target=18000 kbps
+t=13s received=762 rtt= 36 ms target=18000 kbps
+t=14s received=821 rtt= 51 ms target=18000 kbps
+t=15s received=880 rtt= 40 ms target=18000 kbps
+Capture slots skipped: encoder 0, network 17, retries enabled
+Shaped TCP 1080p60  883/900 frames decoded  58.87 fps  gap p50/p95 16.33/24.07 ms  capture-to-decode p50/p95 39.85/48.35 ms  final target 18000 kbps
+paired run 2
+t= 1s received= 56 rtt=  9 ms target=18000 kbps
+t= 2s received=108 rtt= 52 ms target=14760 kbps
+t= 3s received=159 rtt= 41 ms target=12103 kbps
+t= 4s received=204 rtt= 46 ms target= 9924 kbps
+t= 5s received=247 rtt= 49 ms target= 8137 kbps
+t= 6s received=291 rtt= 36 ms target= 6672 kbps
+t= 7s received=336 rtt= 47 ms target= 5471 kbps
+t= 8s received=383 rtt= 32 ms target= 4486 kbps
+t= 9s received=425 rtt= 38 ms target= 3678 kbps
+t=10s received=472 rtt= 40 ms target= 3015 kbps
+t=11s received=516 rtt= 43 ms target= 2472 kbps
+t=12s received=561 rtt= 45 ms target= 2027 kbps
+t=13s received=607 rtt= 37 ms target= 2000 kbps
+t=14s received=651 rtt= 36 ms target= 2000 kbps
+t=15s received=695 rtt= 39 ms target= 2000 kbps
+Capture slots skipped: encoder 0, network 203, retries disabled
+Shaped TCP 1080p60  697/900 frames decoded  46.47 fps  gap p50/p95 18.15/38.25 ms  capture-to-decode p50/p95 33.23/41.41 ms  final target 2000 kbps
+t= 1s received= 56 rtt= 10 ms target=18000 kbps
+t= 2s received=109 rtt= 49 ms target=14760 kbps
+t= 3s received=166 rtt= 40 ms target=13431 kbps
+t= 4s received=225 rtt= 46 ms target=12222 kbps
+t= 5s received=283 rtt= 50 ms target=10022 kbps
+t= 6s received=343 rtt= 35 ms target=11147 kbps
+t= 7s received=402 rtt= 47 ms target=12272 kbps
+t= 8s received=462 rtt= 32 ms target=13397 kbps
+t= 9s received=522 rtt= 39 ms target=14522 kbps
+t=10s received=582 rtt= 40 ms target=15647 kbps
+t=11s received=641 rtt= 44 ms target=16772 kbps
+t=12s received=701 rtt= 46 ms target=17897 kbps
+t=13s received=761 rtt= 35 ms target=18000 kbps
+t=14s received=821 rtt= 38 ms target=18000 kbps
+t=15s received=882 rtt= 40 ms target=18000 kbps
+Capture slots skipped: encoder 0, network 16, retries enabled
+Shaped TCP 1080p60  884/900 frames decoded  58.93 fps  gap p50/p95 16.47/23.45 ms  capture-to-decode p50/p95 39.95/48.65 ms  final target 18000 kbps
+paired run 3
+t= 1s received= 57 rtt=  8 ms target=18000 kbps
+t= 2s received=109 rtt= 49 ms target=14760 kbps
+t= 3s received=158 rtt= 39 ms target=12103 kbps
+t= 4s received=203 rtt= 45 ms target= 9924 kbps
+t= 5s received=247 rtt= 50 ms target= 8137 kbps
+t= 6s received=292 rtt= 36 ms target= 6672 kbps
+t= 7s received=335 rtt= 45 ms target= 5471 kbps
+t= 8s received=382 rtt= 33 ms target= 4486 kbps
+t= 9s received=424 rtt= 52 ms target= 3678 kbps
+t=10s received=473 rtt= 41 ms target= 3015 kbps
+t=11s received=518 rtt= 40 ms target= 2472 kbps
+t=12s received=567 rtt= 51 ms target= 2027 kbps
+t=13s received=612 rtt= 37 ms target= 2000 kbps
+t=14s received=656 rtt= 38 ms target= 2000 kbps
+t=15s received=700 rtt= 42 ms target= 2000 kbps
+Capture slots skipped: encoder 0, network 198, retries disabled
+Shaped TCP 1080p60  702/900 frames decoded  46.80 fps  gap p50/p95 18.26/37.99 ms  capture-to-decode p50/p95 32.59/42.03 ms  final target 2000 kbps
+t= 1s received= 56 rtt=  9 ms target=18000 kbps
+t= 2s received=109 rtt= 49 ms target=14760 kbps
+t= 3s received=168 rtt= 37 ms target=12103 kbps
+t= 4s received=227 rtt= 45 ms target= 9924 kbps
+t= 5s received=285 rtt= 47 ms target= 9030 kbps
+t= 6s received=345 rtt= 36 ms target=10155 kbps
+t= 7s received=404 rtt= 45 ms target=11280 kbps
+t= 8s received=465 rtt= 32 ms target=12405 kbps
+t= 9s received=524 rtt= 52 ms target=13530 kbps
+t=10s received=584 rtt= 42 ms target=14655 kbps
+t=11s received=644 rtt= 42 ms target=15780 kbps
+t=12s received=704 rtt= 50 ms target=16905 kbps
+t=13s received=763 rtt= 36 ms target=18000 kbps
+t=14s received=823 rtt= 51 ms target=18000 kbps
+t=15s received=883 rtt= 40 ms target=18000 kbps
+Capture slots skipped: encoder 0, network 14, retries enabled
+Shaped TCP 1080p60  886/900 frames decoded  59.07 fps  gap p50/p95 16.26/24.08 ms  capture-to-decode p50/p95 39.78/48.16 ms  final target 18000 kbps

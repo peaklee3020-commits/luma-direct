@@ -1,0 +1,191 @@
+lost 46 datagrams including 300 ms outage, frames 228/228 (after recovery 110), max pending 6, inputs 2096/2096, keys 44, lowest target 9840 kbps
+mixed desktop + audio 353/420 packets (170 after recovery), clipboard 1044000 + 1044000 bytes intact, input delivery median 10 ms, p95 605 ms incl. outage
+lost 27 datagrams including 300 ms outage, frames 201/201 (after recovery 106), max pending 3, inputs 2097/2097, keys 44, lowest target 8954 kbps
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.38s
+Mac renderer received 32, interpolated 29, submitted 61
+PASS AppKit video presentation, local F9 interpolation and F10 mute, Command+A -> Ctrl+A, reset on focus loss
+640x360 interpolation 0.05 ms, exact center 96.6%, mean luma error 2.40 (repeat 65.99)
+1920x1080 interpolation 0.31 ms, exact center 98.9%, mean luma error 0.76 (repeat 66.04)
+2560x1440 interpolation 0.69 ms, exact center 99.2%, mean luma error 0.57 (repeat 66.02)
+PASS NV12 motion, scene cuts, static content, odd tile boundaries and chroma
+640x360 interpolation 0.06 ms, exact center 96.6%, mean luma error 2.40 (repeat 65.99)
+1920x1080 interpolation 0.48 ms, exact center 98.9%, mean luma error 0.76 (repeat 66.04)
+2560x1440 interpolation 1.03 ms, exact center 99.2%, mean luma error 0.57 (repeat 66.02)
+PASS NV12 motion, scene cuts, static content, odd tile boundaries and chroma
+PASS exact 1080p BGRA
+PASS mac client udp
+PASS mac host udp
+PASS exact 1080p BGRA
+PASS win client udp
+PASS mac host udp
+PASS exact 1080p BGRA
+PASS mac client udp
+PASS win host udp
+PASS exact 1080p BGRA
+PASS mac client udp
+PASS win host udp
+PASS mac client tcp
+PASS mac host tcp
+PASS win client tcp
+PASS mac host tcp
+PASS mac client tcp
+PASS win host tcp
+PASS mac client tcp
+PASS win host tcp
+FEATURES mac host, mac viewer, udp
+PASS Mac private pasteboard excluded protected content, files and echoes
+PASS Mac private pasteboard excluded protected content, files and echoes
+Received 1080p PNG 7254879 bytes
+Received 1080p PNG 7254879 bytes
+PASS clipboard text + screenshot, both directions and write receipts
+PASS clipboard text + screenshot, both directions and write receipts
+PASS trusted reconnect, no approval
+PASS Mac private pasteboard excluded protected content, files and echoes
+PASS trusted reconnect, no approval
+PASS Mac private pasteboard excluded protected content, files and echoes
+decoded 120 packets, stereo energy 3027.8/577.9
+PASS encoded 120 low-delay Opus packets
+PASS 44.1 → 48 kHz stereo, Opus and mute
+PASS revoked device denied
+PASS revoked device denied
+FEATURES win host, mac viewer, udp
+PASS Mac private pasteboard excluded protected content, files and echoes
+PASS Windows user vault encoded and reopened
+PASS Windows clipboard worker with private storage excluded protected content, files and echoes
+Received 1080p PNG 7254879 bytes
+Received 1080p PNG 6228479 bytes
+PASS clipboard text + screenshot, both directions and write receipts
+PASS clipboard text + screenshot, both directions and write receipts
+PASS trusted reconnect, no approval
+PASS Mac private pasteboard excluded protected content, files and echoes
+PASS Windows clipboard worker with private storage excluded protected content, files and echoes
+PASS trusted reconnect, no approval
+decoded 120 packets, stereo energy 3027.8/577.9
+PASS encoded 120 low-delay Opus packets
+PASS 44.1 → 48 kHz stereo, Opus and mute
+PASS revoked device denied
+PASS revoked device denied
+FEATURES mac host, win viewer, udp
+PASS Mac private pasteboard excluded protected content, files and echoes
+PASS Windows user vault encoded and reopened
+PASS Windows clipboard worker with private storage excluded protected content, files and echoes
+Received 1080p PNG 6228479 bytes
+Received 1080p PNG 7254879 bytes
+PASS clipboard text + screenshot, both directions and write receipts
+PASS clipboard text + screenshot, both directions and write receipts
+PASS trusted reconnect, no approval
+PASS Mac private pasteboard excluded protected content, files and echoes
+PASS Windows clipboard worker with private storage excluded protected content, files and echoes
+PASS trusted reconnect, no approval
+decoded 120 packets, stereo energy 3027.4/577.9
+PASS encoded 120 low-delay Opus packets
+PASS 44.1 → 48 kHz stereo, Opus and mute
+PASS revoked device denied
+PASS revoked device denied
+FEATURES mac host, mac viewer, tcp
+PASS Mac private pasteboard excluded protected content, files and echoes
+PASS Mac private pasteboard excluded protected content, files and echoes
+Received 1080p PNG 7254879 bytes
+Received 1080p PNG 7254879 bytes
+PASS clipboard text + screenshot, both directions and write receipts
+PASS clipboard text + screenshot, both directions and write receipts
+PASS trusted reconnect, no approval
+PASS trusted reconnect, no approval
+PASS Mac private pasteboard excluded protected content, files and echoes
+PASS Mac private pasteboard excluded protected content, files and echoes
+decoded 120 packets, stereo energy 3027.8/577.9
+PASS encoded 120 low-delay Opus packets
+PASS 44.1 → 48 kHz stereo, Opus and mute
+PASS revoked device denied
+PASS revoked device denied
+FEATURES win host, mac viewer, tcp
+PASS Mac private pasteboard excluded protected content, files and echoes
+PASS Windows user vault encoded and reopened
+PASS Windows clipboard worker with private storage excluded protected content, files and echoes
+Received 1080p PNG 7254879 bytes
+Received 1080p PNG 6228479 bytes
+PASS clipboard text + screenshot, both directions and write receipts
+PASS clipboard text + screenshot, both directions and write receipts
+PASS trusted reconnect, no approval
+PASS Mac private pasteboard excluded protected content, files and echoes
+PASS Windows clipboard worker with private storage excluded protected content, files and echoes
+PASS trusted reconnect, no approval
+decoded 120 packets, stereo energy 3027.5/577.9
+PASS encoded 120 low-delay Opus packets
+PASS 44.1 → 48 kHz stereo, Opus and mute
+PASS revoked device denied
+PASS revoked device denied
+FEATURES mac host, win viewer, tcp
+PASS Mac private pasteboard excluded protected content, files and echoes
+PASS Windows user vault encoded and reopened
+PASS Windows clipboard worker with private storage excluded protected content, files and echoes
+Received 1080p PNG 6228479 bytes
+Received 1080p PNG 7254879 bytes
+PASS clipboard text + screenshot, both directions and write receipts
+PASS clipboard text + screenshot, both directions and write receipts
+PASS trusted reconnect, no approval
+PASS Mac private pasteboard excluded protected content, files and echoes
+PASS Windows clipboard worker with private storage excluded protected content, files and echoes
+PASS trusted reconnect, no approval
+decoded 120 packets, stereo energy 3027.4/577.9
+PASS encoded 120 low-delay Opus packets
+PASS 44.1 → 48 kHz stereo, Opus and mute
+PASS revoked device denied
+PASS revoked device denied
+PASS macOS private vault double rejected locked and corrupt stores, kept prior policy after failed save
+PASS macOS restored UDP preference from TCP-only mode
+PASS macOS LAN picker filled selected IP without connecting
+PASS macOS host UI enabled password, paused for editing, resumed after disconnect
+PASS macOS host UI granted trust, reopened, accepted device with no prompt
+PASS macOS host UI removed trusted device, denied stale credential and disabled sharing
+PASS macOS viewer requested trust and cleared the password after enrollment
+PASS macOS viewer reopened, selected saved address and connected without a password
+PASS macOS viewer denied after revocation and removed its saved credential
+PASS Windows restored UDP preference from TCP-only mode
+PASS Windows LAN picker filled selected IP without connecting
+PASS Windows host UI enabled password, paused for editing, resumed, then stopped locally
+PASS Windows host UI auto-started on app launch, accepted fixed password, resumed after disconnect
+PASS Windows host UI granted trust, accepted device with no prompt
+PASS Windows host UI removed device, denied stale credential and disabled access
+PASS offline install check, H.264 320x180, libopus 1.6.1, memory-only vault
+1920x1080 NV12 -> BGRX 0.78 ms
+PASS BT.709 matches scalar for padded inputs, tails, extreme colors and unaligned data
+PASS Windows H.264 software codec test
+In-memory GDI 640x360 dark=56 light=226
+In-memory GDI 854x480 dark=56 light=226
+PASS Windows H.264 software codec test
+PASS 45 frames, mac host udp
+PASS 45 frames, win viewer udp
+PASS 45 frames, win host udp
+PASS 45 frames, mac viewer udp
+PASS 45 frames, mac host tcp
+PASS 45 frames, win viewer tcp
+PASS 45 frames, win host tcp
+PASS 45 frames, mac viewer tcp
+PASS Windows duplicate launch returns to the original instance
+PASS access dialog, credential modes, no auto-share after cancel
+PASS installed viewer decoded 45 H.264 frames plus motion interpolation, resized, retained video status
+640 × 360 · H.264 OpenH264 · 收 30 / 显示 42 FPS · 补 13 · 0.0 Mbps · 1 ms RTT   ·   已解码 45 帧   ·   已提交 71 帧   ·   其中补帧 26 帧   ·   丢弃 0 帧   ·   最大间隔 551 ms
+PASS F9 disabled local interpolation
+PASS installed Windows viewer -> Mac Ctrl/Win -> Command/Option, down and up
+PASS 45 frames, mac desktop udp
+PASS installed viewer decoded 45 H.264 frames plus motion interpolation, resized, retained video status
+640 × 360 · H.264 OpenH264 · 收 29 / 显示 50 FPS · 补 22 · 0.0 Mbps · 2 ms RTT  ·  已信任   ·   已解码 45 帧   ·   已提交 82 帧   ·   其中补帧 37 帧   ·   丢弃 0 帧   ·   最大间隔 175 ms
+PASS F9 disabled local interpolation
+PASS installed Windows viewer -> Mac Ctrl/Win -> Command/Option, down and up
+PASS 45 frames, mac desktop udp
+PASS installed viewer requested trust with fixed password
+PASS installed viewer decoded 45 H.264 frames plus motion interpolation, resized, retained video status
+640 × 360 · H.264 OpenH264 · 收 30 / 显示 43 FPS · 补 14 · 0.0 Mbps · 1 ms RTT   ·   已解码 45 帧   ·   已提交 73 帧   ·   其中补帧 28 帧   ·   丢弃 0 帧   ·   最大间隔 485 ms
+PASS F9 disabled local interpolation
+PASS installed Windows viewer -> Mac Ctrl/Win -> Command/Option, down and up
+PASS 45 frames, mac desktop udp
+PASS installed viewer reloaded its device credential after restart and connected without PIN, password or approval
+PASS installed Windows GUI, settings, default-off sharing, shutdown
+PASS installed bytes, shortcut and uninstall registry cleanup
+PASS Windows duplicate launch returns to the original instance
+PASS access dialog, credential modes, no auto-share after cancel
+PASS installed Windows GUI, settings, default-off sharing, shutdown
+PASS installed bytes, shortcut and uninstall registry cleanup
+PASS offline install check, H.264 320x180, libopus 1.6.1, memory-only vault
+PASS offline install check, H.264 320x180, libopus 1.6.1, memory-only vault

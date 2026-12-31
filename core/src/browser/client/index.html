@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light">
+  <title>Luma Direct · 浏览器访问</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='32' height='32' rx='9' fill='%2318181c'/%3E%3Cpath d='M7 8h18v13H7zM16 21v4m-5 0h10' stroke='white' fill='none' stroke-width='1.8'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <svg aria-hidden="true" width="0" height="0" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="monitor" viewBox="0 0 24 24"><rect x="2.5" y="3.5" width="19" height="13.5" rx="2.1"/><path d="M12 17v4m-4 0h8"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M3.5 9V4h5m7 0h5v5M3.5 15v5h5m7 0h5v-5"/></symbol>
+    <symbol id="collapse" viewBox="0 0 24 24"><path d="M8.5 4v5h-5m17 0h-5V4M8.5 20v-5h-5m17 0h-5v5"/></symbol>
+    <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zM16 8a5.5 5.5 0 0 1 0 8m2.9-11a9.7 9.7 0 0 1 0 14"/></symbol>
+    <symbol id="silent" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zM16 10l5 5m-5 0 5-5"/></symbol>
+    <symbol id="switch" viewBox="0 0 24 24"><rect x="3" y="7.5" width="13.5" height="12.5" rx="2"/><path d="M8 4h11a2 2 0 0 1 2 2v10"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></symbol>
+    <symbol id="power" viewBox="0 0 24 24"><path d="M12 3v8M6.8 6.2a8.3 8.3 0 1 0 10.4 0"/></symbol>
+    <symbol id="mouseIcon" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></symbol>
+    <symbol id="keysIcon" viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="3"/><path d="M5 9h.1M8.5 9h.1M12 9h.1M15.5 9h.1M19 9h.1M5 12h.1M8.5 12h.1M12 12h.1M15.5 12h.1M19 12h.1M8.5 15h7"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="moreIcon" viewBox="0 0 24 24"><circle cx="4.5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19.5" cy="12" r="1"/></symbol>
+    <symbol id="quality" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M6 9v6m4-6v6m-4-3h4m4-3v6h1a3 3 0 0 0 0-6z"/></symbol>
+    <symbol id="direction" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  </svg>
+  <div id="home">
+    <header>
+      <div class="brand"><i><svg><use href="#monitor"/></svg></i>Luma Direct</div>
+      <span class="divider"></span><span class="section">浏览器访问</span>
+      <span id="indicator" role="status">正在验证链接</span>
+    </header>
+    <main>
+      <section class="card" aria-labelledby="link">
+        <div class="art" aria-hidden="true">
+          <svg viewBox="0 0 472 162" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="0">
+                <stop stop-color="#8fa7ff"/><stop offset=".48" stop-color="#4776fa"/><stop offset="1" stop-color="#92c6ff"/>
+              </linearGradient>
+              <linearGradient id="screenfill" x1=".23" y1="0" x2=".78" y2="1">
+                <stop stop-color="#2058e2"/><stop offset=".44" stop-color="#6293ff"/><stop offset="1" stop-color="#d3efff"/>
+              </linearGradient>
+              <linearGradient id="horizon" x1="0" y1="1" x2=".75" y2="0">
+                <stop stop-color="#083cb7"/><stop offset="1" stop-color="#407ef6"/>
+              </linearGradient>
+              <linearGradient id="case" x1=".3" x2=".6" y1="0" y2="1">
+                <stop stop-color="white"/><stop offset=".6" stop-color="#f9fbff"/><stop offset="1" stop-color="#dce5f8"/>
+              </linearGradient>
+              <clipPath id="display"><rect x="188" y="38" width="96" height="60" rx="4"/></clipPath>
+            </defs>
+            <g id="wave" stroke="url(#ribbon)" stroke-width=".84" fill="none"></g>
+            <g class="device">
+              <path d="M225 104h22l2 13q1 3 8 4v2h-42v-2q7-1 8-4z" fill="url(#case)" stroke="#b0bfe0"/>
+              <rect x="182" y="32" width="108" height="76" rx="9" fill="url(#case)" stroke="#b4c5e7"/>
+              <g clip-path="url(#display)">
+                <rect x="188" y="38" width="96" height="60" fill="url(#screenfill)"/>
+                <path d="M175 88C237 85 220 36 304 33V110H175" fill="#bbdeff" opacity=".65"/>
+                <path d="M173 96C212 113 264 39 309 53V110H173" fill="url(#horizon)"/>
+                <path d="M193 108C223 86 265 76 308 80V110H196" fill="#85c7ff" opacity=".68"/>
+              </g>
+            </g>
+            <path class="cursor" d="M258 82l10 32 6.5-10.5 10 10 5.5-5.5-10-10 11-5.5Z" stroke="white" stroke-linejoin="round" stroke-width="2.4" fill="#172348"/>
+          </svg>
+        </div>
+        <div class="details">
+          <h1 id="link">远程桌面</h1>
+          <p id="host" dir="ltr"></p>
+          <div id="options" hidden>
+            <div class="option">
+              <label for="qualitySelect"><svg><use href="#quality"/></svg>分辨率上限</label>
+              <div class="select">
+                <select id="qualitySelect">
+                  <option value="1280">720p · 低带宽</option>
+                  <option value="1920" selected>1080p · 高清</option>
+                  <option value="2560">2K (1440p)</option>
+                  <option value="3840">4K · 超高清</option>
+                </select>
+              </div>
+            </div>
+            <p id="qualityNote" hidden></p>
+            <div class="option">
+              <label for="fps"><svg><use href="#monitor"/></svg>目标帧率</label>
+              <div class="select"><select id="fps"><option value="60">60 FPS</option><option value="30">30 FPS</option></select></div>
+            </div>
+            <div class="option" id="detailRow" hidden>
+              <label for="textDetail"><svg><use href="#monitor"/></svg><span>文字原色增强<small>画面停稳后自动恢复细节</small></span></label>
+              <input type="checkbox" role="switch" id="textDetail" checked>
+            </div>
+            <div class="option">
+              <label for="systemAudio"><svg><use href="#sound"/></svg>系统声音</label>
+              <span id="noAudio" hidden>共享端未开启</span>
+              <input type="checkbox" role="switch" id="systemAudio" checked>
+            </div>
+          </div>
+          <p role="alert" id="message" hidden></p>
+          <button id="connect" aria-describedby="message" disabled><span>正在验证</span><svg><use href="#direction"/></svg></button>
+        </div>
+      </section>
+      <p id="caption"><svg><use href="#lock"/></svg><span>WebRTC 加密直连</span><span id="grant" hidden></span></p>
+    </main>
+  </div>
+  <div id="viewer" hidden>
+    <div id="surface" tabindex="-1" role="application" aria-label="远程桌面画面" aria-description="单指滑动移动鼠标，轻点左键，双击右键，按住拖动。双指同向滑动滚动，捏合缩放。">
+      <video id="picture" playsinline autoplay muted disablepictureinpicture></video>
+      <canvas id="detailFrame" width="0" height="0" aria-hidden="true" hidden></canvas>
+      <div id="pointer" aria-hidden="true" hidden><svg viewBox="0 0 22 26"><path d="M2 2v19l5.5-5 4 8 4-2-4-8H20Z"/></svg></div>
+    </div>
+    <nav aria-label="会话工具">
+      <div class="remote"><svg><use href="#monitor"/></svg><b id="name"></b><span id="access"></span></div>
+      <div id="displayTabs" role="group" aria-label="共享屏幕" hidden>
+        <label id="displayPicker" hidden>
+          <svg aria-hidden="true"><use href="#down"/></svg>
+          <select aria-label="所有共享屏幕"></select>
+        </label>
+      </div>
+      <output id="stats" aria-label="接收视频分辨率、显示帧率、往返延迟、接收码率"></output>
+      <div class="tools">
+        <button id="keyboard" title="虚拟键盘" aria-label="虚拟键盘" aria-controls="keyRows" aria-pressed="false" hidden><svg><use href="#keysIcon"/></svg><span>键盘</span></button>
+        <div id="secondary">
+        <button id="ime" title="切换远端输入法 (F7)" aria-label="切换远端输入法">中<span> / </span>A</button>
+        <button id="apps" title="切换远端应用" aria-label="切换远端应用"><svg><use href="#switch"/></svg></button>
+        <button id="mute" aria-label="系统声音" title="系统声音 (F10)"><svg><use href="#silent"/></svg></button>
+        </div>
+        <button id="zoom" aria-label="原始像素" title="按视频原始像素显示并查看分辨率 (F6)" aria-pressed="false">1:1</button>
+        <button id="full" aria-label="全屏" title="全屏 (F11)"><svg><use href="#expand"/></svg></button>
+        <button id="more" aria-label="更多会话工具" aria-expanded="false" aria-controls="secondary"><svg><use href="#moreIcon"/></svg></button>
+        <span class="divider"></span>
+        <button id="leave" aria-label="断开连接" title="断开连接 (Ctrl + Shift + F9)"><svg><use href="#power"/></svg><span>断开</span></button>
+      </div>
+    </nav>
+    <div id="mousePanel" role="group" aria-label="虚拟鼠标" hidden>
+      <div class="mouse-body">
+        <button id="leftClick" aria-pressed="false" title="按住左键可拖动">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#mouseIcon"/><path d="M5 11H19M12 2V11"/><path class="face" d="M6 10V8Q6 3 11 3V10Z"/></svg>左键
+        </button>
+        <button id="mouseWheel" title="上下滑动滚轮，轻点中键" aria-label="滚轮，上下滑动或用方向键滚动，轻点中键">
+          <svg aria-hidden="true"><use href="#down"/></svg><i></i><svg aria-hidden="true"><use href="#down"/></svg>
+        </button>
+        <button id="rightClick" aria-pressed="false" title="按住右键可拖动">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#mouseIcon"/><path d="M5 11H19M12 2V11"/><path class="face" d="M18 10V8Q18 3 13 3V10Z"/></svg>右键
+        </button>
+      </div>
+    </div>
+    <section id="deck" aria-label="远程输入" hidden>
+      <div class="deck-inner">
+        <div class="deck-head">
+          <div id="layers" role="group" aria-label="虚拟键盘类型">
+            <button data-layer="abc" aria-pressed="true">字母</button>
+            <button data-layer="symbol" aria-pressed="false">符号</button>
+            <button data-layer="fn" aria-pressed="false">功能</button>
+          </div>
+          <span id="keyPlatform"></span>
+          <button id="moveDeck" aria-label="拖动键盘，轻点切换到另一侧" title="拖动键盘，轻点上下换边"></button>
+          <button id="deckIme" title="切换远端输入法" aria-label="切换远端输入法">中 / A</button>
+          <button id="hideDeck" aria-label="收起输入面板" title="收起输入面板"><svg><use href="#down"/></svg></button>
+        </div>
+        <div id="keyRows" role="group" aria-label="屏幕键盘"></div>
+      </div>
+    </section>
+    <div id="hold" role="status" hidden>正在连接</div>
+    <div id="notice" role="status" hidden></div>
+    <button id="showTools" aria-label="显示会话工具" hidden></button>
+  </div>
+  <noscript>请允许此页面使用 JavaScript 后重开访问链接。</noscript>
+</body>
+</html>

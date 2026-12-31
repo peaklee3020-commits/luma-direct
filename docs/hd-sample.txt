@@ -1,0 +1,30 @@
+HD key frame requested at slot 0
+HD IDR at frame 0: 619730 bytes
+HD host at 1s: sent 31, target 18000, outstanding 1/5, blocked 20 ms
+HD viewer at 1s: decoded 31, submitted 31, interpolated 0, discarded 0, gap 442 ms
+HD host at 2s: sent 91, target 18000, outstanding 1/5, blocked 0 ms
+HD viewer at 2s: decoded 64, submitted 64, interpolated 0, discarded 0, gap 442 ms
+HD host at 3s: sent 151, target 18000, outstanding 1/4, blocked 0 ms
+HD viewer at 3s: decoded 127, submitted 127, interpolated 0, discarded 0, gap 23 ms
+HD host at 4s: sent 211, target 18000, outstanding 1/4, blocked 0 ms
+HD viewer at 4s: decoded 190, submitted 190, interpolated 0, discarded 0, gap 23 ms
+HD host at 5s: sent 271, target 18000, outstanding 1/3, blocked 0 ms
+HD viewer at 5s: decoded 256, submitted 256, interpolated 0, discarded 0, gap 22 ms
+HD host at 6s: sent 331, target 18000, outstanding 1/3, blocked 0 ms
+HD viewer at 6s: decoded 319, submitted 319, interpolated 0, discarded 0, gap 21 ms
+HD host at 7s: sent 391, target 18000, outstanding 0/3, blocked 0 ms
+HD viewer at 7s: decoded 385, submitted 385, interpolated 0, discarded 0, gap 33 ms
+HD host at 8s: sent 451, target 18000, outstanding 1/3, blocked 0 ms
+HD IDR at frame 452: 627688 bytes
+HD viewer at 8s: decoded 448, submitted 448, interpolated 0, discarded 0, gap 22 ms
+HD host at 9s: sent 507, target 18000, outstanding 0/3, blocked 50 ms
+HD viewer at 9s: decoded 508, submitted 508, interpolated 0, discarded 0, gap 63 ms
+HD host at 10s: sent 568, target 18000, outstanding 1/3, blocked 0 ms
+HD viewer at 10s: decoded 574, submitted 574, interpolated 0, discarded 0, gap 23 ms
+HD host at 11s: sent 627, target 18000, outstanding 0/3, blocked 0 ms
+HD viewer at 11s: decoded 637, submitted 637, interpolated 0, discarded 0, gap 25 ms
+HD host at 12s: sent 688, target 18000, outstanding 1/3, blocked 0 ms
+HD host sent 689/720 frames via QUIC at 57.42 FPS, 6.63 Mbps, encoder HW 1, rejected 0
+HD viewer at 12s: decoded 689, submitted 689, interpolated 0, discarded 0, gap 23 ms
+HD viewer at 13s: decoded 689, submitted 689, interpolated 0, discarded 0, gap 21 ms
+HD viewer decoded 689, submitted 689, interpolated 0

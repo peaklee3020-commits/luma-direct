@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleExecutable</key><string>LumaDirect</string>
+    <key>CFBundleIconFile</key><string>Luma</string>
+    <key>CFBundleIdentifier</key><string>direct.luma.desktop</string>
+    <key>CFBundleName</key><string>Luma Direct</string>
+    <key>CFBundleDisplayName</key><string>Luma Direct</string>
+    <key>CFBundleShortVersionString</key><string>0.4.15</string>
+    <key>CFBundleVersion</key><string>21</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
+    <key>CFBundleLocalizations</key><array><string>zh_CN</string></array>
+    <key>LSMinimumSystemVersion</key><string>13.0</string>
+    <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSLocalNetworkUsageDescription</key><string>发现局域网内正在共享的电脑，或使用你填写的 IP 地址直连，传输加密画面、键鼠及双方开启的系统声音和剪贴板内容。</string>
+    <key>NSDownloadsFolderUsageDescription</key><string>在双方开启文件同步时，将接收的文件和可恢复的剪切原件保存在「下载 / Luma Direct」。</string>
+    <key>NSDesktopFolderUsageDescription</key><string>同步你在桌面复制或剪切的文件和文件夹。</string>
+    <key>NSDocumentsFolderUsageDescription</key><string>同步你在文稿中复制或剪切的文件和文件夹。</string>
+    <key>NSAudioCaptureUsageDescription</key><string>共享时经你允许，将本机播放的系统声音传给已连接的设备。</string>
+    <key>NSPrincipalClass</key><string>NSApplication</string>
+</dict>
+</plist>
