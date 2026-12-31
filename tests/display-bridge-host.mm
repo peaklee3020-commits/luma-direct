@@ -1,5 +1,6 @@
 // VideoToolbox input is generated directly in memory, no desktop capture.
 #include "../native/mac/codec.hpp"
+#include "../native/mac/display-wait.hpp"
 #include "display-bridge.hpp"
 
 using namespace bridge;
@@ -100,6 +101,15 @@ static void sendScreen(Pair& pair, unsigned step) {
 int main(int argc, char** argv) {
     @autoreleasepool {
         Pair pair(argc, argv);
+        if (pair.edge == 3840 && std::string(argv[2]) == "quic") {
+            luma::screen::DisplayWait wait;
+            const std::atomic<bool> closing{false};
+            for (int i = 0; i < 21; ++i) {
+                wait.send(pair.link, pair.cfg, false, closing);
+                std::this_thread::sleep_for(1s);
+            }
+            assert(pair.link->width == 960 && pair.link->height == 540);
+        }
         for (unsigned step = 0; step < route.size(); ++step)
             sendScreen(pair, step);
         puts("PASS Mac received synthetic Command+Space on last screen, no IME or stale input");

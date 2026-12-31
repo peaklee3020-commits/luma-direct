@@ -76,7 +76,7 @@ files = {
     'OPENH264-LICENSE.txt': (Path(os.environ['OPENH264'])/'LICENSE').read_bytes(),
     'SHA256SUMS.txt': (hashlib.sha256(binary).hexdigest()+'  '+exe+'\n').encode()
 }
-archive = Path('dist/Luma-Direct-0.4.15-Display-Check-Windows-x64.zip')
+archive = Path('dist/Luma-Direct-0.4.16-Display-Check-Windows-x64.zip')
 tmp = archive.with_suffix('.zip.part')
 with ZipFile(tmp, 'w', compression=ZIP_DEFLATED, compresslevel=9) as z:
     for name, data in files.items():

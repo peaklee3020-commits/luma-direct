@@ -1,4 +1,4 @@
-# 构建 Luma Direct 0.4.15
+# 构建 Luma Direct 0.4.16
 
 本项目用同一个 Rust 静态库连接两套原生 UI。使用本机浏览器打开共享链接，无需捆绑浏览器或独立配对服务器。macOS 和 Windows 各自只需一个应用程序，安装包中还包含图标、许可声明和系统元数据。
 
@@ -26,9 +26,11 @@ scripts/package.sh
 
 ### 可选的 Windows 离线显示检测工具
 
-运行 `scripts/build-display-check.sh` 生成 [Windows x64 检测包](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.15/Luma-Direct-0.4.15-Display-Check-Windows-x64.zip)。这一步使用 Mac VideoToolbox 生成合成图案，分别编码为 H.264 和 HEVC 后嵌入 exe。Windows 的三个视频源文件沿用主程序实现，检测工具不链接 Rust 会话库。构建脚本会运行 ASan 和 UBSan 像素判定测试，检查 PE 直接导入表，并核对压缩包。主程序和安装器不会被重新构建。
+运行 `scripts/build-display-check.sh` 生成 [Windows x64 检测包](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.16/Luma-Direct-0.4.16-Display-Check-Windows-x64.zip)。这一步使用 Mac VideoToolbox 生成合成图案，分别编码为 H.264 和 HEVC 后嵌入 exe。Windows 的三个视频源文件沿用主程序实现，检测工具不链接 Rust 会话库。构建脚本会运行 ASan 和 UBSan 像素判定测试，检查 PE 直接导入表，并核对压缩包。主程序和安装器不会被重新构建。
 
-若已提供 `WINE` 并指定项目 `.tools/` 下的隔离 `WINEPREFIX`，脚本还会执行 `--verify` 和隐藏测试窗口的交互测试。测试图输出在 `target/display-check/`。命令行检查要求软件解码全部通过，硬件未启用的项目标为不可用，已启动但未完成或发现异常的项目会使检查失败。参见[结果说明](DISPLAY-CHECK.md)。
+若已提供 `WINE` 并指定项目 `.tools/` 下的隔离 `WINEPREFIX`，脚本还会执行 `--verify` 和隐藏测试窗口的交互测试。测试图输出在 `target/display-check/`。命令行检查要求 H.264 软件解码和 RGB 重绘全部通过，未启用的硬件视频项目标为不可用，已启动但未完成或发现异常的项目会使检查失败。
+
+[隐藏窗口测试](../tests/display-check-ui.cpp)需要能创建 D3D11 BGRA 设备。即使测试适配器无法提供硬件视频解码，也会单独在 DXGI 上运行三档 RGB 原色重绘。每 8 帧更换一次基准图，其余帧移动一块 23 × 17 像素的图案，期间插入 NV12 帧。逐像素读取应用保留的图像，核对旧图案已消失、新图案位置正确。参见[结果说明](DISPLAY-CHECK.md)。
 
 ## 模块及数据流
 
@@ -132,6 +134,13 @@ scripts/package.sh
 - [驱动打包](../scripts/build-display-driver.sh)固定 [Virtual Display Driver 26.12.3 的 x64 Driver Only](https://github.com/VirtualDrivers/Virtual-Display-Driver/releases/tag/26.12.3)。首次编译下载到 `.tools/display-driver/26.12.3-x64.zip`。压缩包 SHA-256 为 `9238068c6288e05445381e7bfb111d71e1a554d44f5f9293d5156d181c83c066`。三个原厂文件逐项核对后随 [MIT 声明](../packaging/windows-display/LICENSE-MttVDD.txt) 嵌入辅助程序。构建不安装驱动。
 - 普通安装器以当前用户运行。交互完成页的驱动入口默认未选中，静默安装跳过。独立的[管理工具](../packaging/windows-display/setup.cpp)通过系统 UAC 运行，经本机点击后执行[驱动包暂存](https://learn.microsoft.com/en-us/windows-hardware/drivers/install/preinstalling-driver-packages)和[单个设备安装](https://learn.microsoft.com/en-us/windows/win32/api/newdev/nf-newdev-diinstalldevice)。它不会导入自签根证书或修改系统签名策略。移除设备时核对登记的实例和归属标记，只[卸载专用设备](https://learn.microsoft.com/en-us/windows/win32/api/newdev/nf-newdev-diuninstalldevice)，保留 Windows 驱动仓库中的包。
 
+### 显示器暂不可用时
+
+- [Mac 采集](../native/mac/desktop.mm)在共享会话中申请临时的显示电源断言。遇到休眠、空白帧或中止时，停用旧输入目标并释放旧采集链，按退避间隔重试。只有系统明确报告没有在线显示器时才尝试[独立虚拟主屏](../native/mac/primary-mode.hpp)。录屏权限被拒绝时结束采集。见 [Apple IOKit](https://developer.apple.com/documentation/iokit/1557127-iopmassertiondeclareuseractivity)。
+- [Windows 采集](../native/windows/stream.cpp)只在会话采集线程使用 [SetThreadExecutionState](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-setthreadexecutionstate)。[当前桌面检查](../native/windows/desktop-active.hpp)查询 [UOI_IO](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getuserobjectinformationw)，不会切换到安全桌面。恢复后，只有新源发出首个可解码画面才绑定输入。
+- [Mac 等待画面](../native/mac/display-wait.hpp)和 [Windows 等待画面](../native/windows/display-wait.hpp)在应用内生成。等待期间缓存一张压缩关键帧，按需重发。原生客户端和 WebRTC 共用这一机制。网络中断仍由会话层处理。
+- [Windows 显示](../native/windows/gpu.cpp)把原色、转色和预测画面提交到独立的 BGRA 纹理。原尺寸播放复用一张完整纹理，缩放时沿用滤镜的输入纹理。每次向翻转缓冲区提交完整结果，避免重绘时依赖此前已提交的缓冲区。参考 [DXGI 交换效果](https://learn.microsoft.com/en-us/windows/win32/api/dxgi/ne-dxgi-dxgi_swap_effect)。
+
 ### Mac 的系统权限
 
 启动时先创建[菜单栏项目](../native/mac/status-item.hpp)，再在后台读取钥匙串。主线程在结果返回后继续初始化。等待期间保留退出入口，禁止开始共享。用 `scripts/test-mac-status.sh` 和 `scripts/test-host-ui.sh` 可模拟授权未完成、主动退出和授权返回。
@@ -198,7 +207,7 @@ LUMA_SUSTAIN_EDGE=3840 python3 tests/detail-link.py scripts/test-sustain.sh --re
 
 `--article` 每行生成不同的中文，滚动时逐行露出新内容，`--border` 添加固定纹理边框，`--lead 164` 将测试文章的滚动提前 164 个采集周期，`--mixed` 在原色和视频之间切换，`--video` 关闭原色增强。普通文字页上的 `LUMA_REQUIRE_EXACT` 要求首帧无损，光标阶段至少 90% 帧无损，且通过滚动检查。`LUMA_REQUIRE_SCROLL` 只验证滚动阶段，要求至少 90% 帧无损，且每秒平均超过 30 张无损真帧。`LUMA_REQUIRE_OPENING` 检查慢速首帧的传输进度、逐字节一致性和滚动时平均每秒至少 40 张无损真帧。窗口缩放用独立的标量 Lanczos-3 参考比较 GPU 回读结果。旧 Wine 设备测试回退。需要额外验证功能级别 10 以上的路径时，可将 `LUMA_TEST_D3D11` 指向已核验的测试用 x64 D3D11 实现。测试脚本只在隔离的临时目录载入它，应用与安装包中没有这个测试组件。
 
-采用 `--local-metrics` 启动的 Mac 仅输出受限的数值统计。原生通道中的 `detail_version` 表示协商出的原色协议版本。两端为 0.4.15 时应为 7，一端为 0.4.13 时应为 6。用 `rgb_fps` 确认实际的原色帧率，`first_percent` 记录大首帧正在传输时的百分比。新增的 `route` 值 0–5 依次表示入口 UDP、局域网、其他组网、映射公网、TCP 兜底与已知组网中继。`routes` 是已验证路径数，`switches` 是本次通道切换次数。`origin_us` 和 `selected_us` 是入口与当前路径的探测往返微秒数，零表示尚无有效样本。
+采用 `--local-metrics` 启动的 Mac 仅输出受限的数值统计。原生通道中的 `detail_version` 表示协商出的原色协议版本。两端为 0.4.16 时应为 7，一端为 0.4.13 时应为 6。用 `rgb_fps` 确认实际的原色帧率，`first_percent` 记录大首帧正在传输时的百分比。新增的 `route` 值 0–5 依次表示入口 UDP、局域网、其他组网、映射公网、TCP 兜底与已知组网中继。`routes` 是已验证路径数，`switches` 是本次通道切换次数。`origin_us` 和 `selected_us` 是入口与当前路径的探测往返微秒数，零表示尚无有效样本。
 
 ## 验收命令
 
@@ -227,6 +236,8 @@ scripts/test-appkit-shortcuts.sh
 LUMA_BROWSER_EDGE=2560 scripts/test-desktop-switch.sh --webrtc
 LUMA_BROWSER_EDGE=3840 scripts/test-desktop-switch.sh --webrtc
 scripts/test-display-bridge.sh
+scripts/test-win-display-recovery.sh
+LUMA_TEST_DISPLAY_SLEEP=1 LUMA_BROWSER_EDGE=3840 scripts/test-desktop-switch.sh --webrtc
 ```
 
 **手动运行的本机显示器测试**。下列命令会临时改变当前 Mac 的主屏模式，可能短暂闪屏或重新排列窗口。仅在单屏、没有活跃远控且可以临时切换显示的测试机上手动运行。先运行 `scripts/test-displays.sh` 编译。`--temporary-main-and-side` 会额外创建独立的 1080p 测试副屏。验收只检查系统报告的模式和自建测试窗口，不采集桌面、不注入输入。常规脚本仅编译这项测试。
@@ -256,6 +267,8 @@ scripts/test-dashboard.sh
 scripts/test-heartbeat-pair.sh
 scripts/test-win-viewer-input.sh
 scripts/test-win-swapchain.sh
+# 可选，额外运行 5 分钟的 1080p 隐藏窗口重绘检查
+scripts/test-win-swapchain.sh --soak
 scripts/test-stripe-replay.sh
 scripts/test-mac.sh 6 extended
 scripts/test-mac.sh 8 displays
@@ -291,7 +304,7 @@ LUMA_BROWSER_SAMPLE=1 scripts/test-browser.sh --run
 LUMA_BROWSER_SAMPLE=1 LUMA_BROWSER_BASELINE=1 scripts/test-browser.sh --run
 LUMA_BROWSER_ROUTE=1 LUMA_BROWSER_CONTROLS=1 LUMA_BROWSER_DETAIL=1 LUMA_BROWSER_RECOVER=1 scripts/test-browser-win.sh
 scripts/source-archive.sh
-(cd dist && shasum -a 256 -c SHA256SUMS-0.4.15.txt)
+(cd dist && shasum -a 256 -c SHA256SUMS-0.4.16.txt)
 ```
 
 [双路径测试](../tests/browser-paths.mjs)用 `LUMA_BROWSER_PATHS=1` 在隔离的 Chrome 环境中启用两条回环 UDP 连接，只调整临时会话的协商信息。测试不查询外部 STUN。叠加 `LUMA_BROWSER_PATHS_RETRY=1` 检查主路丢失后的重试，另一次单独叠加 `LUMA_BROWSER_PATHS_LOSS=1` 检查保留小包心跳、丢弃大视频包的情形。
@@ -322,4 +335,4 @@ scripts/source-archive.sh
 
 `LUMA_TEST_FILE_CACHE=1` 单独测试缓存回收。开启隔离的 Wine 后，Mac 和 Windows 分别作为共享端，覆盖 UDP 和 TCP。先将同一批次粘贴到两个测试目录，确认当前剪贴板可以复用，再把剪贴板换成文字。测试按正式计时等待回收，并重新核对两处目标的目录和文件内容。另加 `LUMA_TEST_BULK_FILES=1` 时最大文件改为 65 MiB 加 173 字节，以验证大文件的保护期。每个方向需等待约六分钟，另计文件传输时间。
 
-`scripts/test-quality.sh` 需要隔离的 Wine 环境，分别用 1080p、2K 和 4K 渲染、传输、解码，核对 GDI 像素并生成可离线查看的[画质对照页](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.15/Luma-Direct-0.4.15-Quality.html)。同一档内固定码率上限，开启和关闭原色增强各测 180 帧。逻辑布局固定为 1920 × 1080 点，2K 样片用 vImage 把双倍像素的源画面缩至 2560 × 1440。`scripts/test-sustain.sh` 使用同一布局，在滚动中插入短丢包和两次 4.32 秒中断。`node tests/quality-page.mjs --preview` 在网络关闭的临时浏览器中核对各档位、原图、滑块、同字号像素差异和页面宽度，输出测试截图到 `target/quality-report`。`scripts/source-archive.sh` 检查归档内容并生成校验文件。请保留 `Cargo.lock`、前端资源和 NSIS 的附加脚本文件。
+`scripts/test-quality.sh` 需要隔离的 Wine 环境，分别用 1080p、2K 和 4K 渲染、传输、解码，核对 GDI 像素并生成可离线查看的[画质对照页](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.16/Luma-Direct-0.4.16-Quality.html)。同一档内固定码率上限，开启和关闭原色增强各测 180 帧。逻辑布局固定为 1920 × 1080 点，2K 样片用 vImage 把双倍像素的源画面缩至 2560 × 1440。`scripts/test-sustain.sh` 使用同一布局，在滚动中插入短丢包和两次 4.32 秒中断。`node tests/quality-page.mjs --preview` 在网络关闭的临时浏览器中核对各档位、原图、滑块、同字号像素差异和页面宽度，输出测试截图到 `target/quality-report`。`scripts/source-archive.sh` 检查归档内容并生成校验文件。请保留 `Cargo.lock`、前端资源和 NSIS 的附加脚本文件。

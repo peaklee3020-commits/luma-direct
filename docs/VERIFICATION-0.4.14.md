@@ -1,6 +1,6 @@
 # Luma Direct 0.4.14 验证记录
 
-> 这是 0.4.14 的历史测试记录。对应的历史安装包未随本次发布提供。[查看 0.4.15 结果](VERIFICATION.md)。
+> 这是 0.4.14 的历史测试记录。对应的历史安装包未随本次发布提供。[查看当前版测试](VERIFICATION.md)。
 
 [同帧文字对照](4K-Scroll-0.4.14.html) · [窗口缩放对照](4K-Scale-0.4.14.html) · 三档画质（历史构建 `Luma-Direct-0.4.14-Quality.html`） · [构建与复测](BUILD.md) · [0.4.13 记录](VERIFICATION-0.4.13.md)
 

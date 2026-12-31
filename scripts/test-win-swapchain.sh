@@ -15,4 +15,4 @@ x86_64-w64-mingw32-clang++ "${flags[@]}" -static -s target/windows-swapchain.o n
     target/x86_64-pc-windows-gnullvm/release/libluma_direct.a -ld3d11 -ldxgi -ldxguid -lmfplat -lmfuuid \
     -lmf -lwmcodecdspuuid -lwinmm -lole32 -loleaut32 -luuid -lgdi32 -lws2_32 -luserenv -lbcrypt -lntdll \
     -ladvapi32 -lcrypt32 -liphlpapi -lsecur32 -lkernel32 -lshell32 -o target/windows-swapchain.exe
-"$WINE" target/windows-swapchain.exe
+"$WINE" target/windows-swapchain.exe "$@"

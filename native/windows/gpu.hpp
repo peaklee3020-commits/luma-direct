@@ -126,6 +126,7 @@ class Renderer {
     Size canvas{};
     DesktopScale scale;
     Tex retained;
+    ID3D11Texture2D* picture() const { return scale.source() ? scale.source() : retained.Get(); }
     bool refreshPending = false;
     LDUpload resident{};
     unsigned uploadBytes = 0;

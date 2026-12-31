@@ -285,6 +285,7 @@ struct App {
     tray::Icon trayIcon;
     HWND parkedPanel{}, activeSettings{}, sharedPanel{};
     bool homeParked = false, viewerParked = false, preferViewer = false, movingToTaskbar = false;
+    bool homeAutoParkedForViewer = false;
     Viewport viewport;
     bool capturedF5 = false, capturedF6 = false, surfaceFocused = false;
     bool passwordTrustShown = false;
@@ -552,7 +553,21 @@ struct App {
     void ended(SessionSlot& slot, wstring reason, bool error) {
         if (slot.hosting && (ready || slot.live))
             retryDelay = locked ? 60000 : (error && slot.live) ? 6000 : 1000;
+        // LD_LIVE can precede the first picture. Keep a failed connection visible
+        // even if the host simply closed while starting its display capture.
+        const bool viewing = !slot.hosting && slot.active();
+        if (viewing && !slot.link->width) {
+            if (!error || reason.empty() || reason == L"已断开")
+                reason = L"远端在首帧画面到达前结束了会话，请检查共享端的显示器和录屏权限后重试。";
+            error = true;
+        }
+        const bool showIssue = viewing && error && homeAutoParkedForViewer && !viewerParked && !exitAfter &&
+                               !approval && viewer && IsWindowVisible(viewer);
         finish(slot, std::move(reason), error);
+        if (showIssue && IsWindow(home)) {
+            showHostStats = false;
+            reveal(home);
+        }
     }
     void closed(SessionSlot& slot);
     void quit();

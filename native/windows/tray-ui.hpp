@@ -42,11 +42,14 @@ void App::autoPark() {
     if (!pendingAutoPark || exitAfter || editing || activeSettings || approval || !IsWindowEnabled(home) ||
         (filesWindow && IsWindowVisible(filesWindow)))
         return;
+    const bool outgoing = (pendingAutoPark & 2u) && outbound.active();
     pendingAutoPark = 0;
     if (!inbound.active() && !outbound.active())
         return;
-    if (!homeParked && !IsIconic(home) && IsWindowVisible(home))
+    if (!homeParked && !IsIconic(home) && IsWindowVisible(home)) {
         park(home);
+        homeAutoParkedForViewer = homeParked && outgoing;
+    }
     pendingTrayTip = true;
     refreshTray(true);
 }
@@ -68,6 +71,7 @@ void App::park(HWND window) {
         surfaceFocused = false;
         release();
     } else {
+        homeAutoParkedForViewer = false;
         pendingAutoPark = 0;
         closeSharedPanel();
         resetHomePress();
@@ -96,6 +100,7 @@ void App::reveal(HWND window) {
         viewerParked = false;
     else {
         homeParked = false;
+        homeAutoParkedForViewer = false;
         pendingAutoPark = 0;
         pendingTrayTip = false;
     }

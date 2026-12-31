@@ -4,4 +4,5 @@
 *.png binary
 *.html linguist-documentation
 docs/** linguist-documentation
+website/** linguist-documentation
 docs/THIRD_PARTY.txt linguist-generated -whitespace

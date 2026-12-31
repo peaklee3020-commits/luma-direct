@@ -1,6 +1,7 @@
 #include "platform.hpp"
 #include "display-win.hpp"
 #include "display-input.hpp"
+#include "desktop-active.hpp"
 #include "../shared/keyboard.hpp"
 
 namespace luma {
@@ -107,10 +108,14 @@ void inject(Connection link) {
         // straddle a change even for two monitors with identical dimensions.
         std::lock_guard guard(link->displayMutex);
         auto& active = link->display;
-        state.bind(active, sendInput);
-        if (!active || !received || link->stop ||
+        const bool sameDesktop = state.bind(active, sendInput);
+        if (!sameDesktop || !received || link->stop ||
             (event.input.kind != LD_RESET && event.input_revision != ld_display_revision(link->s)))
             continue;
+        if (!desktopActive()) {
+            state.reset(sendInput);
+            continue;
+        }
         auto& monitor = active->monitor;
         if (!displays::attached(monitor) || active->desktop != displays::desktopBounds()) {
             state.reset(sendInput);

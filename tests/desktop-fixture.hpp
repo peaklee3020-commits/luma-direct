@@ -11,6 +11,7 @@
 #include "../native/mac/codec.hpp"
 #import <ScreenCaptureKit/ScreenCaptureKit.h>
 #import <ApplicationServices/ApplicationServices.h>
+#import <IOKit/pwr_mgt/IOPMLib.h>
 #include <cstdio>
 #include <tuple>
 #include <semaphore>
@@ -49,6 +50,8 @@ struct SyntheticDesktop {
     Insertion insertion = Insertion::None;
     int previousX = 0;
     bool permit = true, slowMode = false, delayedRemoval = false;
+    bool asleep = false, holdWake = false, denyPower = false;
+    unsigned idleLease = 0, wakeLease = 0, wakeRequests = 0;
     Screen main{101, 0, 1920}, side{202, -1920, 1920}, extra{303, 1920, 0};
     bool multi = true, available = true, accept = true, web = false, deny = false;
     bool holdStart = false, rejectVirtual = false, hiddenVirtual = false, rejectSide = false,
@@ -60,6 +63,7 @@ struct SyntheticDesktop {
     void (^resume)(NSError*) = nil;
     std::atomic<bool> freed = false;
     std::atomic<unsigned> encoders = 0, polls = 0;
+    std::atomic<unsigned> waitingFrames = 0;
     std::atomic<uint32_t> revision = 0;
     LDInput next{};
     bool delivering = false, holdInput = false;
@@ -155,11 +159,14 @@ int ld_receive(LDSession* s, LDMedia* out, uint32_t) {
 }
 void ld_release(LDMedia*) {
 }
-uint32_t ld_wants_frame(LDSession*) {
-    abort();
+uint32_t ld_wants_frame(LDSession* s) {
+    return s->waitingFrames ? 1 : 2;
 }
-int ld_video(LDSession*, const uint8_t*, size_t, uint32_t, uint32_t, uint32_t, uint32_t) {
-    abort();
+int ld_video(LDSession* s, const uint8_t* data, size_t count, uint32_t w, uint32_t h, uint32_t codec,
+             uint32_t key) {
+    assert(!s->current && w && h && w <= 1280 && w * 9 == h * 16 && key && codec == LD_AVC && data && count);
+    ++s->waitingFrames;
+    return 1;
 }
 int ld_rgb_first(LDSession*, const uint8_t*, size_t, uint32_t, uint32_t) {
     return 0;
@@ -167,7 +174,7 @@ int ld_rgb_first(LDSession*, const uint8_t*, size_t, uint32_t, uint32_t) {
 int ld_rgb_ordered(LDSession*, const uint8_t*, size_t, uint32_t, uint32_t, int (*)(void*), void*) {
     abort();
 }
-void ld_still(LDSession*, const uint8_t*, size_t, uint32_t, uint32_t, uint32_t) {
+void ld_still(LDSession*, const uint8_t*, size_t, uint32_t, uint32_t) {
     abort();
 }
 
@@ -183,8 +190,12 @@ void Encoder::close() {
 bool Encoder::hardware() const {
     return false;
 }
-bool Encoder::submit(CVPixelBufferRef, CMTime, bool, unsigned) {
-    abort();
+void Encoder::flush() {
+}
+bool Encoder::submit(CVPixelBufferRef pixel, CMTime, bool key, unsigned) {
+    assert(pixel && key && !host->current &&
+           CVPixelBufferGetPixelFormatType(pixel) == kCVPixelFormatType_32BGRA);
+    return output({0, 0, 0, 1, 0x65}, LD_AVC, true);
 }
 } // namespace luma
 #else
@@ -327,11 +338,47 @@ static inline CGError completeLayout(CGDisplayConfigRef ref, CGConfigureOption o
 }
 static Class fakeClass(NSString*);
 #define NSClassFromString fakeClass
-#define CGMainDisplayID() (host->mirrored ? host->extra.id : host->main.id)
+static uint32_t mainScreen() {
+    if (host->mirrored)
+        return host->extra.id;
+    for (auto* screen : {&host->main, &host->side, &host->extra})
+        if (screen->width)
+            return screen->id;
+    return 0;
+}
+#define CGMainDisplayID() mainScreen()
 #define CGGetActiveDisplayList activeScreens
+#define CGGetOnlineDisplayList activeScreens
 #define CGDisplayBounds bounds
 #define CGDisplayMirrorsDisplay(d) (host->mirrored && (d) == host->main.id ? host->extra.id : 0u)
-#define CGDisplayIsAsleep(d) false
+#define CGDisplayIsAsleep(d) ((void)(d), host->asleep)
+static inline IOReturn fixtureKeepAwake(CFStringRef type, IOPMAssertionLevel level, CFStringRef name,
+                                        IOPMAssertionID* result) {
+    assert(CFEqual(type, kIOPMAssertPreventUserIdleDisplaySleep) && level == kIOPMAssertionLevelOn);
+    assert(name && result && !host->idleLease);
+    if (host->denyPower)
+        return kIOReturnNotPermitted;
+    *result = host->idleLease = 17;
+    return kIOReturnSuccess;
+}
+static inline IOReturn fixtureWake(CFStringRef name, IOPMUserActiveType kind, IOPMAssertionID* result) {
+    assert(name && kind == kIOPMUserActiveRemote && result && *result == host->wakeLease);
+    ++host->wakeRequests;
+    if (host->denyPower)
+        return kIOReturnNotPermitted;
+    *result = host->wakeLease = 18;
+    if (!host->holdWake)
+        host->asleep = false;
+    return kIOReturnSuccess;
+}
+static inline IOReturn fixtureRelease(IOPMAssertionID value) {
+    assert(value && (value == host->idleLease || value == host->wakeLease));
+    (value == host->idleLease ? host->idleLease : host->wakeLease) = 0;
+    return kIOReturnSuccess;
+}
+#define IOPMAssertionCreateWithName fixtureKeepAwake
+#define IOPMAssertionDeclareUserActivity fixtureWake
+#define IOPMAssertionRelease fixtureRelease
 #define CGDisplayIsInMirrorSet(d)                                                                            \
     (((d) == host->main.id && host->alreadyMirrored) || (host->mirrored && (d) != host->side.id))
 #define CGDisplayIsOnline(d) (host->get(d).width.load() != 0)
@@ -369,22 +416,30 @@ static Class fakeClass(NSString*);
         assert(!host->extra.width && d.productID == d.maxPixelsWide);
         host->desired = d.maxPixelsWide;
         auto points = bounds(host->main.id).size;
-        assert(d.maxPixelsWide == 2 * points.width && d.maxPixelsHigh == 2 * points.height);
+        if (host->main.width)
+            assert(d.maxPixelsWide == 2 * points.width && d.maxPixelsHigh == 2 * points.height);
+        else
+            assert(!host->side.width && d.maxPixelsHigh * 16 == d.maxPixelsWide * 9);
     }
     return self;
 }
 - (BOOL)applySettings:(FakeDriver*)settings {
     FakeMode* m = settings.modes.firstObject;
     auto points = bounds(host->main.id).size;
-    assert(settings.modes.count == 1 && m.width == points.width && m.height == points.height);
-    assert(settings.hiDPI == 1);
+    assert(settings.modes.count == 1);
+    if (host->main.width)
+        assert(m.width == points.width && m.height == points.height && settings.hiDPI == 1);
+    else
+        assert(m.width * (1 + settings.hiDPI) == host->desired && m.height * 16 == m.width * 9);
     host->hz = m.hz;
     if (!host->accept)
         return NO;
     displayID = host->extra.id;
     host->extra.aspect = host->main.aspect;
-    host->extra.scale = 1;
-    host->extra.width = m.width;
+    host->extra.scale = !host->main.width && settings.hiDPI && !host->slowMode ? 2 : 1;
+    host->extra.width = m.width * host->extra.scale;
+    if (!host->main.width)
+        host->extra.x = 0;
     if (host->insertion != Insertion::None) {
         host->previousX = host->side.x;
         host->side.x += m.width;
@@ -569,6 +624,7 @@ static void post(CGEventRef event) {
 #define SCContentFilter FakeDisplay
 #define SCStream FakeStream
 #define SCStreamConfiguration FakeOptions
+#define SCStreamErrorDomain @"fixture-screen-capture"
 #define SCStreamFrameInfoStatus @"fixture-status"
 // These desktops have no Luma windows. Keep every press in the mock
 // input sink. The dashboard owner is covered by mac-home-input.hpp.

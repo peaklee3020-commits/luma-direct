@@ -35,9 +35,14 @@ def digest(data):
 
 def markdown_links():
     references = 0
-    files = sorted(ROOT.glob("*.md")) + sorted((ROOT / "docs").rglob("*.md"))
+    files = (sorted(ROOT.glob("*.md")) + sorted((ROOT / "docs").rglob("*.md")) +
+             sorted((ROOT / "website").rglob("*.md")) +
+             sorted((ROOT / ".github").rglob("*.md")))
     for doc in files:
-        for ref in re.findall(r"\]\(([^\s)]+)\)", doc.read_text(encoding="utf-8")):
+        contents = doc.read_text(encoding="utf-8")
+        links = re.findall(r"\]\(([^\s)]+)\)", contents)
+        links.extend(re.findall(r'<img\b[^>]*\bsrc="([^"]+)"', contents))
+        for ref in links:
             local = ref
             if ref.startswith(REPO + "/releases/download/"):
                 version, _, name = ref.split("/releases/download/", 1)[1].partition("/")
@@ -109,7 +114,12 @@ def source(path, revision):
                 algo = "sha1" if len(oid) == 40 else "sha256"
                 calculated = hashlib.new(algo, f"blob {len(data)}\0".encode() + data)
                 require(oid == calculated.hexdigest(), f"Git content mismatch {rel}")
-    require({"LICENSE", "Cargo.lock", "README.md", "scripts/package.sh", "docs/THIRD_PARTY.txt",
+    require({"website/build.py", "website/style.css", "website/main.js", "website/index.html",
+             "website/README.md", "docs/ROADMAP.md", "docs/QUICKSTART.md",
+             "LICENSE", "Cargo.lock", "README.md", "CHANGELOG.md", "assets/Luma.png",
+             ".github/ISSUE_TEMPLATE/bug_report.yml", ".github/ISSUE_TEMPLATE/feature_request.yml",
+             ".github/ISSUE_TEMPLATE/config.yml", ".github/PULL_REQUEST_TEMPLATE.md",
+             "scripts/package.sh", "docs/THIRD_PARTY.txt",
              "core/src/lib.rs", "native/shared/luma.h"}.issubset(seen), "incomplete source")
     if revision:
         require(set(expected) == seen, f"missing Git paths {sorted(set(expected) - seen)}")

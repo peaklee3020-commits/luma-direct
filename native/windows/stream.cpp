@@ -4,6 +4,7 @@
 #include "decode-paths.hpp"
 #include "display-win.hpp"
 #include "virtual-display.hpp"
+#include "display-wait.hpp"
 #include "../shared/motion.hpp"
 namespace luma {
 namespace {
@@ -23,7 +24,7 @@ class CaptureDisplays {
     displays::Layout observed;
     bool supported;
     uint32_t requested = 0, working = 0;
-    Clock::time_point pollAt{}, scanAt{};
+    Clock::time_point pollAt{}, scanAt{}, desktopAt{};
 
   public:
     CaptureDisplays(const Connection& link, const VirtualDisplay& screen)
@@ -57,6 +58,11 @@ class CaptureDisplays {
     }
     bool changed() {
         const auto now = Clock::now();
+        if (now >= desktopAt) {
+            desktopAt = now + 200ms;
+            if (!desktopActive())
+                return true;
+        }
         if (supported && now >= pollAt) {
             pollAt = now + 8ms;
             requested = ld_take_display(link->s);
@@ -229,30 +235,29 @@ void capture(Connection link, LDConfig cfg, Error error) {
         error("无法启动 Media Foundation，请安装媒体功能包");
         return;
     }
+    screen::DisplayPower power;
+    screen::DisplayWait wait;
+    while (!link->stop && !desktopActive())
+        wait.pause(link);
+    if (link->stop)
+        return;
     VirtualDisplay virtualScreen(cfg, link);
     CaptureDisplays screens(link, virtualScreen);
     unsigned resets = 0;
     bool useGdi = false;
     while (!link->stop) {
-        if (!screens.prepare()) {
-            if (++resets >= 20) {
-                if (!virtualScreen.fallback())
-                    break;
-                resets = 0;
-            }
-            Sleep(250);
+        if (!desktopActive() || !screens.prepare()) {
+            screens.pause();
+            wait.pause(link);
             continue;
         }
         Device device;
         device.init(&screens.active());
         Screen desktop(device);
         if (!desktop.init(cfg.max_edge, screens.active(), std::exchange(useGdi, false) || resets >= 3)) {
-            if (++resets >= 5) {
-                if (!screens.restore() && !virtualScreen.fallback())
-                    break;
+            if (++resets >= 5 && (screens.restore() || virtualScreen.fallback()))
                 resets = 0;
-            }
-            Sleep(250);
+            wait.pause(link);
             continue;
         }
         std::vector<Path> paths;
@@ -272,6 +277,8 @@ void capture(Connection link, LDConfig cfg, Error error) {
             // runCapture owns the MFT. Its destructor flushes outstanding
             // work before any replacement directory or pixels are published.
             screens.pause();
+            if (started)
+                wait.reset();
             if (started || outcome == Outcome::selectDisplay)
                 resets = 0;
             if (outcome == Outcome::done)
@@ -286,7 +293,7 @@ void capture(Connection link, LDConfig cfg, Error error) {
             continue;
         }
         if (outcome == Outcome::resetDesktop && ++resets < 5) {
-            Sleep(250);
+            wait.pause(link);
             continue;
         }
         // Some encoders have lower limits than CCD. Retry the original
@@ -299,10 +306,8 @@ void capture(Connection link, LDConfig cfg, Error error) {
             error("编码器或采集设备不可用，请尝试 1080p H.264 并检查媒体功能包");
             return;
         }
-        break;
+        wait.pause(link);
     }
-    if (!link->stop)
-        error("桌面发生变化或系统已锁定，请解锁后重新连接");
 }
 
 void playback(Connection link, LDConfig cfg, HWND window, Error error) {

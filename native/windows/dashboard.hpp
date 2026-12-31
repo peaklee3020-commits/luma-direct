@@ -567,7 +567,7 @@ void App::paintHome(HDC dc, RECT client) {
         colorBox(dc, rect(23, 18, 30, 30), ink, 8);
         glyph(dc, Monitor, 28, 23, 20, paper);
         draw(dc, L"Luma Direct", nw < 224 ? regular : action, rect(63, 18, nw - 124, 29), ink);
-        draw(dc, L"v0.4.15", badge, rect(nw - 73, 20, 52, 25), muted, DT_RIGHT);
+        draw(dc, L"v0.4.16", badge, rect(nw - 73, 20, 52, 25), muted, DT_RIGHT);
         colorBox(dc, rect(15, y, nw - 31, 291), paper, 10, line);
         auto shareTitle = inbound.closing ? L"停止中"
                           : inbound.live  ? L"共享中"

@@ -1,6 +1,6 @@
 # Luma Direct 0.4.7 验证记录
 
-> 这是 0.4.7 的历史测试记录。对应的历史安装包未随本次发布提供。[查看 0.4.15 结果](VERIFICATION.md)。
+> 这是 0.4.7 的历史测试记录。对应的历史安装包未随本次发布提供。[查看当前版测试](VERIFICATION.md)。
 
 2026-12-29，在 Apple Silicon Mac 上构建。网页测试由独立 Chrome 进程连接真实的本地 HTTPS、WebRTC 服务。Mac 和 Windows 测试共享端使用合成画面、临时授权和记录事件的输入接收器。Windows 程序在隔离的 Wine 环境运行。屏幕上的文字和灰阶条都是测试图。
 

@@ -5,15 +5,60 @@
 #include "audio.hpp"
 #include "capture-pacing.hpp"
 #include "codec.hpp"
+#include "display-wait.hpp"
 #include "../shared/keyboard.hpp"
 #import <ScreenCaptureKit/ScreenCaptureKit.h>
 #import <ApplicationServices/ApplicationServices.h>
+#import <IOKit/pwr_mgt/IOPMLib.h>
 #import <Carbon/Carbon.h>
 #import <os/log.h>
 #include <thread>
 
 namespace luma {
 namespace {
+// Scoped to an authenticated incoming session, never the listening socket.
+// Keeping an awake display active and asking to light an already sleeping
+// one are distinct operations. Neither changes the user's auto-lock policy.
+class DisplayPower {
+    IOPMAssertionID idle = 0, activity = 0;
+
+  public:
+    DisplayPower() = default;
+    DisplayPower(const DisplayPower&) = delete;
+    DisplayPower& operator=(const DisplayPower&) = delete;
+    void hold() {
+        if (!idle)
+            IOPMAssertionCreateWithName(kIOPMAssertPreventUserIdleDisplaySleep, kIOPMAssertionLevelOn,
+                                        CFSTR("Luma Direct screen sharing"), &idle);
+    }
+    void wake() {
+        IOPMAssertionDeclareUserActivity(CFSTR("Luma Direct remote session"), kIOPMUserActiveRemote,
+                                         &activity);
+    }
+    void close() {
+        if (activity)
+            IOPMAssertionRelease(std::exchange(activity, 0));
+        if (idle)
+            IOPMAssertionRelease(std::exchange(idle, 0));
+    }
+    ~DisplayPower() { close(); }
+};
+
+static bool displayAsleep() {
+    const auto main = CGMainDisplayID();
+    if (main && CGDisplayIsOnline(main))
+        return CGDisplayIsAsleep(main);
+    CGDirectDisplayID online[64]{};
+    uint32_t count = 0;
+    return CGGetOnlineDisplayList(64, online, &count) == kCGErrorSuccess && count &&
+           std::all_of(online, online + count, [](auto id) { return CGDisplayIsAsleep(id); });
+}
+static bool captureDenied(NSError* error) {
+    return [error.domain isEqualToString:SCStreamErrorDomain] &&
+           (error.code == SCStreamErrorUserStopped || error.code == SCStreamErrorUserDeclined ||
+            error.code == SCStreamErrorMissingEntitlements);
+}
+
 // Main queue only. Read enabled, selectable keyboard sources and their
 // modes without enabling, installing or changing any system preference.
 struct InputSources {
@@ -259,6 +304,7 @@ static void nextInputSource(const Connection& link, Inject& input) {
 // An IME request rechecks the target on the main queue without holding the lock.
 struct InputTarget {
     std::mutex lock;
+    std::atomic<unsigned> sleepEpoch{0};
     CGDirectDisplayID screen = 0;
     uint64_t serial = 0;
     void set(CGDirectDisplayID id) {
@@ -285,6 +331,7 @@ static void receiveInput(Connection link, double interval, SharedTarget target) 
         uint64_t version = 0;
         while (!link->stop) {
             Media m;
+            auto epoch = target->sleepEpoch.load();
             int r = ld_receive(link->s, &m, 50);
             if (r < 0)
                 break;
@@ -305,8 +352,8 @@ static void receiveInput(Connection link, double interval, SharedTarget target) 
             }
             // A dequeue can span an entire switch, even back to the same ID.
             // Keep the first valid action tagged with the new revision.
-            if (!target->screen || m.input_revision != ld_display_revision(link->s) ||
-                CGDisplayIsActive(target->screen) <= 0)
+            if (!target->screen || epoch != target->sleepEpoch ||
+                m.input_revision != ld_display_revision(link->s) || CGDisplayIsActive(target->screen) <= 0)
                 continue;
             if (m.input.kind == LD_BUTTON && m.input.x == 1) {
                 const bool down = m.input.y != 0;
@@ -366,8 +413,10 @@ static void receiveInput(Connection link, double interval, SharedTarget target) 
 // A stream owns exactly one encoder, one capture queue and one display.
 // Switching drains this object before publishing the next screen revision.
 @interface LDDisplayStream : NSObject <SCStreamOutput, SCStreamDelegate>
+@property (nonatomic, copy) void (^interruption)(BOOL);
 - (instancetype)initWithLink:(luma::Connection)link settings:(LDConfig)cfg error:(luma::Error)error;
 - (void)begin:(SCDisplay*)display ready:(dispatch_block_t)ready;
+- (void)showWait;
 - (void)retire:(dispatch_block_t)next;
 @end
 
@@ -383,8 +432,10 @@ static void receiveInput(Connection link, double interval, SharedTarget target) 
     dispatch_source_t _idle, _retry;
     luma::screen::Latest _frames;
     luma::screen::Cadence _pace;
+    luma::screen::DisplayWait _wait;
     bool _web;
     std::atomic<bool> _closing;
+    std::atomic<bool> _interrupted;
 }
 - (instancetype)initWithLink:(luma::Connection)link settings:(LDConfig)cfg error:(luma::Error)error {
     if ((self = [super init])) {
@@ -400,6 +451,7 @@ static void receiveInput(Connection link, double interval, SharedTarget target) 
             "direct.luma.encode",
             dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_USER_INTERACTIVE, 0));
         _closing = false;
+        _interrupted = false;
     }
     return self;
 }
@@ -407,6 +459,11 @@ static void receiveInput(Connection link, double interval, SharedTarget target) 
     dispatch_async(_queue, ^{
       if (!self->_closing && !self->_link->stop)
           [self capture:display ready:ready];
+    });
+}
+- (void)showWait {
+    dispatch_async(_queue, ^{
+      self->_wait.send(self->_link, self->_cfg, self->_web, self->_closing);
     });
 }
 - (void)capture:(SCDisplay*)display ready:(dispatch_block_t)ready {
@@ -488,7 +545,12 @@ static void receiveInput(Connection link, double interval, SharedTarget target) 
       if (self->_closing || link->stop)
           return;
       if (error) {
-          self->_error("无法开始采集，请检查录屏授权并重启 Luma");
+          if (luma::captureDenied(error))
+              [self interrupt:YES];
+          else if (luma::displayAsleep())
+              [self interrupt:NO];
+          else
+              self->_error("无法开始采集，请检查录屏授权并重启 Luma");
           return;
       }
       dispatch_async(dispatch_get_main_queue(), ready);
@@ -528,7 +590,7 @@ static void receiveInput(Connection link, double interval, SharedTarget target) 
 }
 - (void)encodeIfNeeded {
     using luma::screen::Action;
-    if (_closing || !_encoder || _link->stop)
+    if (_closing || _interrupted || !_encoder || _link->stop)
         return;
     const bool pending = _frames.pending();
     if (!pending && !_pace.hasPicture())
@@ -621,10 +683,19 @@ static void receiveInput(Connection link, double interval, SharedTarget target) 
     }
     _pace.sent(now, action);
 }
+- (void)interrupt:(BOOL)denied {
+    if (_closing || _link->stop)
+        return;
+    if (!_interrupted.exchange(true) || denied) {
+        _frames.close();
+        if (_interruption)
+            _interruption(denied);
+    }
+}
 - (void)stream:(SCStream*)stream
     didOutputSampleBuffer:(CMSampleBufferRef)sample
                    ofType:(SCStreamOutputType)type {
-    if (_closing || _link->stop || !CMSampleBufferIsValid(sample))
+    if (_closing || _interrupted || _link->stop || !CMSampleBufferIsValid(sample))
         return;
     if (type == SCStreamOutputTypeAudio) {
         if (_sound && !luma::captureAudio(*_sound, sample))
@@ -635,8 +706,9 @@ static void receiveInput(Connection link, double interval, SharedTarget target) 
         return;
     auto frames = (__bridge NSArray*)CMSampleBufferGetSampleAttachmentsArray(sample, false);
     NSNumber* state = frames.firstObject[SCStreamFrameInfoStatus];
-    if (state && state.integerValue == SCFrameStatusBlank) {
-        _error("所选屏幕已关闭，共享已暂停");
+    if (state && (state.integerValue == SCFrameStatusBlank || state.integerValue == SCFrameStatusStopped ||
+                  state.integerValue == SCFrameStatusSuspended)) {
+        [self interrupt:NO];
         return;
     }
     if (state && state.integerValue != SCFrameStatusComplete && state.integerValue != SCFrameStatusStarted)
@@ -654,8 +726,7 @@ static void receiveInput(Connection link, double interval, SharedTarget target) 
         [self enqueueWake];
 }
 - (void)stream:(SCStream*)stream didStopWithError:(NSError*)error {
-    if (!_closing && !_link->stop)
-        _error("屏幕采集已停止，请重新连接");
+    [self interrupt:luma::captureDenied(error)];
 }
 - (void)retire:(dispatch_block_t)next {
     if (_closing.exchange(true))
@@ -685,23 +756,27 @@ static void receiveInput(Connection link, double interval, SharedTarget target) 
 @end
 
 // Session-scoped display selection. All fields below belong to the main
-// queue. No virtual device is created while listening, on denied requests,
-// for a legacy viewer, or for a regular 720p/1080p connection.
+// queue. Standalone displays are used only when there is no monitor. No
+// display or power assertion is created for listening or denied requests.
 @implementation LDDesktop {
     luma::Connection _link;
     LDConfig _cfg;
     luma::Error _error;
     luma::SharedTarget _target;
+    luma::DisplayPower _power;
     luma::screens::PrimaryMode _mode;
     luma::screens::Directory _directory;
     LDDisplayList _published;
     LDDisplayStream* _source;
+    LDDisplayStream* _waiting;
     dispatch_source_t _watch;
     luma::Clock::time_point _nextScan;
+    luma::Clock::time_point _lastInterruption, _retryCapture;
+    unsigned _interruptions;
     uint64_t _generation;
     unsigned _failure, _restoreChecks;
     CGDirectDisplayID _retiringScreen;
-    bool _multi, _busy, _closing, _inputStarted, _restorePrimary;
+    bool _multi, _busy, _closing, _inputStarted, _restorePrimary, _paused, _revoked;
 }
 + (BOOL)canCapture {
     return CGPreflightScreenCaptureAccess();
@@ -719,7 +794,102 @@ static void receiveInput(Connection link, double interval, SharedTarget target) 
     return self;
 }
 - (void)start {
-    [self startAfterRestore:34];
+    if (_closing || _link->stop)
+        return;
+    if (![LDDesktop canCapture]) {
+        _error("无法录制屏幕，请检查系统录屏权限");
+        return;
+    }
+    _power.hold();
+    if (luma::displayAsleep())
+        _power.wake();
+    [self waitForDisplay:0];
+}
+- (void)startInput {
+    if (!(_cfg.flags & LD_VIEW_ONLY) && !_inputStarted) {
+        _inputStarted = true;
+        std::thread(luma::receiveInput, _link, [NSEvent doubleClickInterval], _target).detach();
+    }
+}
+- (void)waitForDisplay:(unsigned)attempt {
+    if (_closing || _link->stop)
+        return;
+    __weak LDDesktop* owner = self;
+    if (!luma::displayAsleep() && luma::Clock::now() >= _retryCapture) {
+        if (_waiting) {
+            auto waiting = _waiting;
+            _waiting = nil;
+            [waiting retire:^{
+              [owner waitForDisplay:0];
+            }];
+            return;
+        }
+        if (_paused) {
+            _busy = _paused = false;
+            [self refresh:0];
+        } else {
+            [self startAfterRestore:34];
+        }
+        return;
+    }
+    // One outstanding check, slowing to once per second if the display
+    // stays asleep. Drop blind input while there is no visible desktop.
+    if (attempt >= 8) {
+        if (![LDDesktop canCapture]) {
+            _error("无法录制屏幕，请检查系统录屏权限");
+            return;
+        }
+        if (!_waiting) {
+            [self startInput];
+            _waiting = [[LDDisplayStream alloc] initWithLink:_link settings:_cfg error:_error];
+        }
+        [_waiting showWait];
+    }
+    const auto delay = (attempt >= 8 ? 1000 : 100) * NSEC_PER_MSEC;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, delay), dispatch_get_main_queue(), ^{
+      [owner waitForDisplay:std::min(8u, attempt + 1)];
+    });
+}
+- (void)pauseForDisplay {
+    if (_closing || _link->stop || _paused || _revoked)
+        return;
+    _paused = _busy = true;
+    ++_target->sleepEpoch;
+    _target->set(0);
+    // A protected or unavailable screen may return blank immediately on
+    // every open. Keep a single retry chain and back off until it recovers.
+    const auto now = luma::Clock::now();
+    if (now - _lastInterruption > std::chrono::seconds(12))
+        _interruptions = 0;
+    _lastInterruption = now;
+    _interruptions = std::min(_interruptions + 1, 5u);
+    if (_interruptions > 2)
+        _retryCapture = now + std::chrono::seconds(2u << (_interruptions - 3));
+    // A stopped sample can precede either display sleep or the explicit
+    // stop delegate callback. Keep that callback alive while they settle.
+    const auto generation = _generation;
+    __weak LDDesktop* owner = self;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 200 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
+      LDDesktop* d = owner;
+      if (!d || d->_closing || d->_link->stop || d->_revoked || d->_generation != generation)
+          return;
+      if (![LDDesktop canCapture]) {
+          d->_error("无法录制屏幕，请检查系统录屏权限");
+          return;
+      }
+      if (luma::displayAsleep())
+          d->_power.wake();
+      ++d->_generation;
+      auto retiring = d->_source;
+      d->_source = nil;
+      if (retiring) {
+          [retiring retire:^{
+            [owner waitForDisplay:0];
+          }];
+      } else {
+          [d waitForDisplay:0];
+      }
+    });
 }
 - (void)startAfterRestore:(unsigned)attempts {
     if (_closing || _link->stop)
@@ -753,9 +923,32 @@ static void receiveInput(Connection link, double interval, SharedTarget target) 
 }
 - (void)restoreScreen {
     _target->set(0);
-    _failure = LD_DISPLAY_UNAVAILABLE;
+    _failure = _mode.standalone() ? 0 : LD_DISPLAY_UNAVAILABLE;
     _retiringScreen = _mode.helperID();
     _mode.close();
+}
+- (void)waitForHeadless:(unsigned)remaining {
+    if (_closing || _link->stop)
+        return;
+    using Result = luma::screens::PrimaryMode::Result;
+    const auto result = _mode.pollHeadless();
+    if (result == Result::Ready || result == Result::Unavailable || !remaining) {
+        if (result != Result::Ready) {
+            [self restoreScreen];
+            if (luma::screens::PrimaryMode::noOtherOutput(_retiringScreen)) {
+                _error("无法启用临时主屏，请检查 macOS 显示服务");
+                return;
+            }
+        }
+        _busy = false;
+        _restorePrimary = true;
+        [self refresh:0];
+        return;
+    }
+    __weak LDDesktop* owner = self;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 80 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
+      [owner waitForHeadless:remaining - 1];
+    });
 }
 - (void)waitForScreen:(unsigned)attempts {
     if (_closing || _link->stop)
@@ -797,6 +990,10 @@ static void receiveInput(Connection link, double interval, SharedTarget target) 
     if (_closing || _link->stop || _busy)
         return;
     _nextScan = luma::Clock::now() + std::chrono::seconds(1);
+    if (luma::displayAsleep()) {
+        [self pauseForDisplay];
+        return;
+    }
     // If the user changed modes or broke the mirror, retire the helper
     // before it could become an independent desktop in the directory.
     if (_mode.changed() && !_mode.valid()) {
@@ -823,6 +1020,13 @@ static void receiveInput(Connection link, double interval, SharedTarget target) 
     if (!_multi)
         std::erase_if(sources, [](const auto& s) { return !s.primary; });
     if (sources.empty()) {
+        if (_mode.beginHeadless(_cfg.max_edge, _cfg.fps)) {
+            _busy = true;
+            _target->set(0);
+            _failure = 0;
+            [self waitForHeadless:34];
+            return;
+        }
         _error("未找到可共享的屏幕，请确认本机显示器已唤醒");
         return;
     }
@@ -874,9 +1078,16 @@ static void receiveInput(Connection link, double interval, SharedTarget target) 
         begin();
 }
 - (void)fallback:(std::string)message screen:(CGDirectDisplayID)screen {
-    if (_closing || _link->stop)
+    if (_closing || _link->stop || _revoked || _paused)
         return;
-    if (_mode.changed() && screen == _mode.source()) {
+    if (luma::displayAsleep()) {
+        [self pauseForDisplay];
+        return;
+    }
+    if (_mode.standalone() && screen == _mode.source()) {
+        _error(std::move(message));
+        return;
+    } else if (_mode.changed() && screen == _mode.source()) {
         [self restoreScreen];
     } else if (screen == CGMainDisplayID() || !_multi) {
         _error(std::move(message));
@@ -948,20 +1159,30 @@ static void receiveInput(Connection link, double interval, SharedTarget target) 
                                      d->_source = [[LDDisplayStream alloc] initWithLink:d->_link
                                                                                settings:d->_cfg
                                                                                   error:failure];
+                                     d->_source.interruption = ^(BOOL denied) {
+                                       dispatch_async(dispatch_get_main_queue(), ^{
+                                         LDDesktop* owner = weak;
+                                         if (!owner || owner->_closing || owner->_link->stop ||
+                                             owner->_generation != generation)
+                                             return;
+                                         if (denied) {
+                                             owner->_revoked = owner->_busy = true;
+                                             owner->_target->set(0);
+                                             owner->_error("系统已停止本次屏幕共享");
+                                         } else
+                                             [owner pauseForDisplay];
+                                       });
+                                     };
                                      [d->_source
                                          begin:selected
                                          ready:^{
                                            LDDesktop* owner = weak;
                                            if (!owner || owner->_closing || owner->_link->stop ||
-                                               owner->_generation != generation)
+                                               owner->_generation != generation || owner->_paused ||
+                                               owner->_revoked)
                                                return;
                                            owner->_target->set(screen);
-                                           if (!(owner->_cfg.flags & LD_VIEW_ONLY) && !owner->_inputStarted) {
-                                               owner->_inputStarted = true;
-                                               std::thread(luma::receiveInput, owner->_link,
-                                                           [NSEvent doubleClickInterval], owner->_target)
-                                                   .detach();
-                                           }
+                                           [owner startInput];
                                            owner->_busy = false;
                                          }];
                                    });
@@ -982,6 +1203,9 @@ static void receiveInput(Connection link, double interval, SharedTarget target) 
     // treat the old mirror as its original screen while the encoder drains.
     [_source retire:nil];
     _source = nil;
+    [_waiting retire:nil];
+    _waiting = nil;
     _mode.close();
+    _power.close();
 }
 @end

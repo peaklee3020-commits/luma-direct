@@ -52,6 +52,9 @@ int main() {
         SyntheticDesktop trace;
         host = &trace;
         trace.web = true;
+        const bool sleepy = getenv("LUMA_TEST_DISPLAY_SLEEP") != nullptr;
+        trace.holdWake = trace.asleep = sleepy;
+        luma::Clock::time_point wake{};
         luma::Vault vault(ld_vault_open(nullptr, 0));
         assert(vault && ld_web_add(vault.get(), "Fixture", 0));
         LDConfig cfg{LD_MAC, 3840, 60, 100, LD_AVC, LD_SHARP | LD_MAP};
@@ -63,7 +66,7 @@ int main() {
         CMSampleBufferRef sample = nullptr;
         auto start = luma::Clock::now(), next = start;
         unsigned source = 0;
-        while (luma::Clock::now() - start < 24s && !ended) {
+        while (luma::Clock::now() - start < (sleepy ? 48s : 24s) && !ended) {
             @autoreleasepool {
                 CFRunLoopRunInMode(kCFRunLoopDefaultMode, .003, true);
                 LDEvent evt{};
@@ -86,6 +89,7 @@ int main() {
                                                                 fprintf(stderr, "fixture: %s\n", why.c_str());
                                                                 abort();
                                                             }];
+                        wake = luma::Clock::now() + 21s;
                         [manager start];
                     }
                 }
@@ -102,6 +106,11 @@ int main() {
                     fprintf(stderr, "SKIP no owned listener. READY=%d\n", int(ready));
                     link->cancel();
                     return 77;
+                }
+                if (manager && trace.asleep && luma::Clock::now() >= wake) {
+                    assert(trace.wakeRequests == 1 && !trace.current && !trace.created);
+                    assert(link->width == 960 && link->height == 540 && trace.events.empty());
+                    trace.asleep = false;
                 }
                 if (!trace.current || !trace.output || !trace.stream || luma::Clock::now() < next)
                     continue;

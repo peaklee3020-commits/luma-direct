@@ -175,7 +175,7 @@ static Action* navItem(NSView* parent, NSString* symbol, NSString* title, id tar
     _logo = box(_sidebar, NSMakeRect(23, 18, 30, 30), 0x18181b, 10);
     mark(_logo, _logo.bounds, @"display", 15, 0xffffff);
     _brand = label(_sidebar, NSMakeRect(62, 21, 112, 24), @"Luma Direct", 15, 0x18181b, NSFontWeightBold);
-    _version = label(_sidebar, NSMakeRect(154, 24, 53, 21), @"v0.4.15", 11, 0x52525b);
+    _version = label(_sidebar, NSMakeRect(154, 24, 53, 21), @"v0.4.16", 11, 0x52525b);
     _version.font = [NSFont monospacedSystemFontOfSize:10 weight:NSFontWeightRegular];
     _version.alignment = NSTextAlignmentRight;
     _homeButton = navItem(_sidebar, @"desktopcomputer", @"设备主页", self, @selector(resetSearch:), YES);

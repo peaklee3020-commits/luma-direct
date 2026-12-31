@@ -7,15 +7,17 @@ import gzip
 from pathlib import Path
 import tarfile
 
-name = 'Luma-Direct-0.4.15'
+name = 'Luma-Direct-0.4.16'
 files = [Path(p) for p in ('.gitignore', '.gitattributes', '.clang-format', 'Cargo.toml',
                           'Cargo.lock', 'LICENSE', 'README.md', 'README.en.md',
-                          'CONTRIBUTING.md', 'SECURITY.md')]
-for root in ('assets', 'core', 'native', 'packaging', 'scripts', 'tests', 'docs'):
+                          'CHANGELOG.md', 'CONTRIBUTING.md', 'SECURITY.md',
+                          '.github/PULL_REQUEST_TEMPLATE.md', '.github/ISSUE_TEMPLATE/config.yml',
+                          '.github/ISSUE_TEMPLATE/bug_report.yml', '.github/ISSUE_TEMPLATE/feature_request.yml')]
+for root in ('assets', 'core', 'native', 'packaging', 'scripts', 'tests', 'docs', 'website'):
     for path in sorted(Path(root).rglob('*')):
         if path.is_file() and path.suffix in {
             '.rs', '.swift', '.hpp', '.h', '.cpp', '.mm', '.sh', '.py', '.plist', '.rc', '.manifest',
-            '.html', '.css', '.js', '.mjs', '.nsi', '.nsh', '.ico', '.icns', '.png', '.txt', '.md'
+            '.html', '.css', '.svg', '.js', '.mjs', '.nsi', '.nsh', '.ico', '.icns', '.png', '.txt', '.md'
         }:
             assert not path.is_symlink()
             files.append(path)

@@ -1,6 +1,6 @@
 # 安装、升级及删除
 
-[文档](README.md) · [0.4.15 发布页](https://github.com/peaklee3020-commits/luma-direct/releases/tag/v0.4.15) · [使用手册](GUIDE.zh-CN.md) · [排错](TROUBLESHOOTING.md)
+[文档](README.md) · [0.4.16 发布页](https://github.com/peaklee3020-commits/luma-direct/releases/tag/v0.4.16) · [使用手册](GUIDE.zh-CN.md) · [排错](TROUBLESHOOTING.md)
 
 ## 应该下载哪个文件
 
@@ -8,13 +8,13 @@
 
 | 下载 | 用途 |
 | --- | --- |
-| [Windows x64 安装包](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.15/Luma-Direct-0.4.15-Windows-x64-Setup.exe) | Windows 10 / 11，按用户安装，可选路径 |
-| [macOS 通用版](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.15/Luma-Direct-0.4.15-macOS-Universal.dmg) | macOS 13 或更高，含 Apple Silicon 和 Intel |
-| [Windows 虚拟显示驱动工具](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.15/Luma-Direct-0.4.15-Windows-x64-Display-Setup.exe) | **可选**。仅当共享端是 Windows 且需要额外显示模式时考虑。Windows 控制 Mac 无需安装。需要管理员权限 |
-| [Windows 离线显示检测包](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.15/Luma-Direct-0.4.15-Display-Check-Windows-x64.zip) | **可选**。用内置测试图排查彩条或转色异常，见[结果说明](DISPLAY-CHECK.md) |
-| [画质对照页](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.15/Luma-Direct-0.4.15-Quality.html) | 下载到本地打开。选择分辨率并拖动分割线，比较合成文字的原图、H.264 和原色增强 |
-| [完整源码归档](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.15/Luma-Direct-0.4.15-Source.tar.gz) | 含测试、构建脚本、资源、许可和文档。构建依赖按[说明](BUILD.md)获取 |
-| [SHA-256 清单](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.15/SHA256SUMS-0.4.15.txt) | 校验上面六个附件，自动生成的 GitHub 源码压缩包使用其他压缩格式 |
+| [Windows x64 安装包](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.16/Luma-Direct-0.4.16-Windows-x64-Setup.exe) | Windows 10 / 11，按用户安装，可选路径 |
+| [macOS 通用版](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.16/Luma-Direct-0.4.16-macOS-Universal.dmg) | macOS 13 或更高，含 Apple Silicon 和 Intel |
+| [Windows 虚拟显示驱动工具](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.16/Luma-Direct-0.4.16-Windows-x64-Display-Setup.exe) | **可选**。仅当共享端是 Windows 且需要额外显示模式时考虑。Windows 控制 Mac 无需安装。需要管理员权限 |
+| [Windows 离线显示检测包](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.16/Luma-Direct-0.4.16-Display-Check-Windows-x64.zip) | **可选**。用内置测试图排查彩条或转色异常，见[结果说明](DISPLAY-CHECK.md) |
+| [画质对照页](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.16/Luma-Direct-0.4.16-Quality.html) | 下载到本地打开。选择分辨率并拖动分割线，比较合成文字的原图、H.264 和原色增强 |
+| [完整源码归档](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.16/Luma-Direct-0.4.16-Source.tar.gz) | 含测试、构建脚本、资源、许可和文档。构建依赖按[说明](BUILD.md)获取 |
+| [SHA-256 清单](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.16/SHA256SUMS-0.4.16.txt) | 校验上面六个附件，自动生成的 GitHub 源码压缩包使用其他压缩格式 |
 
 ## 先校验下载
 
@@ -24,16 +24,16 @@
 
 ```bash
 set -o pipefail
-file=Luma-Direct-0.4.15-macOS-Universal.dmg
-awk -v f="$file" '$2 == f { print; n++ } END { if (n != 1) exit 1 }' SHA256SUMS-0.4.15.txt |
+file=Luma-Direct-0.4.16-macOS-Universal.dmg
+awk -v f="$file" '$2 == f { print; n++ } END { if (n != 1) exit 1 }' SHA256SUMS-0.4.16.txt |
   shasum -a 256 -c -
 ```
 
 ### Windows PowerShell
 
 ```powershell
-$file = "Luma-Direct-0.4.15-Windows-x64-Setup.exe"
-$manifest = Get-Content -LiteralPath ".\SHA256SUMS-0.4.15.txt"
+$file = "Luma-Direct-0.4.16-Windows-x64-Setup.exe"
+$manifest = Get-Content -LiteralPath ".\SHA256SUMS-0.4.16.txt"
 $line = @($manifest | Where-Object { ($_ -split '\s+', 2)[1] -ceq $file })
 if ($line.Count -ne 1) { throw "找不到唯一的校验记录" }
 $actual = (Get-FileHash -Algorithm SHA256 -LiteralPath $file).Hash
@@ -41,7 +41,7 @@ if ($actual -ne ($line[0] -split '\s+', 2)[0]) { throw "SHA-256 不一致" }
 Write-Output "SHA-256 OK"
 ```
 
-只校验驱动、检测包或源码时将变量替换成对应文件名。下载了所有六个附件时，也可在 macOS 上直接运行 `shasum -a 256 -c SHA256SUMS-0.4.15.txt`。
+只校验驱动、检测包或源码时将变量替换成对应文件名。下载了所有六个附件时，也可在 macOS 上直接运行 `shasum -a 256 -c SHA256SUMS-0.4.16.txt`。
 
 ## 安装和首次授权
 

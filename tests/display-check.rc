@@ -6,17 +6,17 @@ LANGUAGE LANG_NEUTRAL, SUBLANG_NEUTRAL
 201 RCDATA "../target/display-check/target/stripe-replay.h264"
 202 RCDATA "../target/display-check/target/stripe-replay.hevc"
 1 VERSIONINFO
-FILEVERSION 0,4,15,0
-PRODUCTVERSION 0,4,15,0
+FILEVERSION 0,4,16,0
+PRODUCTVERSION 0,4,16,0
 FILEOS VOS_NT_WINDOWS32
 FILETYPE VFT_APP
 BEGIN
  BLOCK "StringFileInfo" BEGIN
   BLOCK "080404b0" BEGIN
    VALUE "FileDescription", "Luma Direct 离线显示检测"
-   VALUE "FileVersion", "0.4.15"
+   VALUE "FileVersion", "0.4.16"
    VALUE "ProductName", "Luma Display Check"
-   VALUE "ProductVersion", "0.4.15"
+   VALUE "ProductVersion", "0.4.16"
    VALUE "OriginalFilename", "Luma-Display-Check.exe"
   END
  END

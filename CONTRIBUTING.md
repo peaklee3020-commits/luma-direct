@@ -38,9 +38,14 @@ cargo test --locked
 | 浏览器输入和画面 | `node tests/browser-gestures.mjs`、`node tests/browser-pixels.mjs`、`scripts/test-browser.sh` |
 | 文件和剪贴板 | `cargo test --locked --lib -- files::`、`scripts/test-files.sh` |
 | 界面 | `scripts/test-mac-ui.sh`、`scripts/test-host-ui.sh` |
+| 锁屏、显示器恢复、原色重绘 | `scripts/test-desktop-switch.sh`、`scripts/test-win-display-recovery.sh`、`scripts/test-win-swapchain.sh` |
 | 安装包或依赖 | `scripts/check.sh`、[发布验收](docs/RELEASING.md) |
 
 浏览器联调需要 Node 22+、Chrome 或 Chromium。集成测试请串行执行。运行 Windows 测试需使用独立的 Wine 前缀，确保测试用户目录和桌面均不映射到个人文件。没有准备 Windows 测试环境时，请在 PR 中标明跳过的项目。请勿用生产设备的系统剪贴板、密码或展示内容制作测试样本。
+
+## 文档和网站
+
+使用指南与 Markdown 源文件位于 docs，静态页面生成器位于 website。请先[本地构建和检查文档站](website/README.md)，再确认手机和桌面宽度下的导航、检索与链接。不要把生成目录提交到主分支。
 
 ## 提交改动
 

@@ -1,0 +1,56 @@
+name: 故障报告 · Bug report
+description: 连接、画面、输入、文件或安装出现异常时使用
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这是公开表单。请删除 IP、设备名、访问链接、配对码、密码、个人文件和日志中的敏感信息。
+        潜在的越权或信息泄露请按[安全说明](https://github.com/peaklee3020-commits/luma-direct/blob/main/SECURITY.md)私下报告。
+        Use synthetic examples. Never post credentials, addresses, personal files or security vulnerabilities here.
+  - type: dropdown
+    id: area
+    attributes:
+      label: 受影响的功能 · Area
+      options:
+        - 设备发现、验证或重连
+        - 视频、音频或性能
+        - 键盘、鼠标或触控
+        - 剪贴板、文件或文件夹
+        - 浏览器访问
+        - 安装、启动或权限
+        - 其他
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 控制端 → 被控端 · Devices and versions
+      description: 两端系统和 Luma 版本。使用网页时请写浏览器和版本。
+      placeholder: Windows 11 x64 · Luma 0.4.16 → macOS 15 arm64 · Luma 0.4.16
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤 · Steps to reproduce
+      description: 说明是否使用局域网、NetBird、Tailscale 或其他组网，以及如何触发。
+      placeholder: |
+        1. 在设备首页选择……
+        2. 等待或操作……
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: 期望与实际结果 · Expected and observed behavior
+      description: 请说明是否每次出现。若已试过恢复操作，请附结果。
+    validations:
+      required: true
+  - type: textarea
+    id: performance
+    attributes:
+      label: 可选的性能读数 · Optional measurements
+      description: 从「更多 → 连接性能」抄录相关数字，无需上传桌面截图。
+      placeholder: 传输方式、实际接收尺寸、显示区域、编码、解码、收帧和显示 FPS、RTT、是否补帧

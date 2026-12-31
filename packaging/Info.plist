@@ -7,8 +7,8 @@
     <key>CFBundleIdentifier</key><string>direct.luma.desktop</string>
     <key>CFBundleName</key><string>Luma Direct</string>
     <key>CFBundleDisplayName</key><string>Luma Direct</string>
-    <key>CFBundleShortVersionString</key><string>0.4.15</string>
-    <key>CFBundleVersion</key><string>21</string>
+    <key>CFBundleShortVersionString</key><string>0.4.16</string>
+    <key>CFBundleVersion</key><string>22</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
     <key>CFBundleLocalizations</key><array><string>zh_CN</string></array>

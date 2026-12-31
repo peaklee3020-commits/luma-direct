@@ -7,7 +7,7 @@ version=26.12.3
 archive_sha=9238068c6288e05445381e7bfb111d71e1a554d44f5f9293d5156d181c83c066
 base="https://github.com/VirtualDrivers/Virtual-Display-Driver/releases/download/$version"
 archive=".tools/display-driver/$version-x64.zip"
-out=dist/Luma-Direct-0.4.15-Windows-x64-Display-Setup.exe
+out=dist/Luma-Direct-0.4.16-Windows-x64-Display-Setup.exe
 mkdir -p .tools/display-driver target/display-driver dist
 if [[ ! -s "$archive" ]]; then
     partial=$(mktemp "$archive.XXXXXX")

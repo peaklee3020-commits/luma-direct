@@ -39,6 +39,23 @@ void exportPanel(const char* name, int dpi) {
     DeleteDC(dc);
 }
 int wmain() {
+    setbuf(stdout, nullptr);
+    // The Wine adapter can offer BGRA presentation without a video device.
+    // Exercise the probe on an actual flip chain as well as on its fallback.
+    {
+        Device display;
+        assert(SUCCEEDED(D3D11CreateDevice(nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr,
+                                           D3D11_CREATE_DEVICE_BGRA_SUPPORT, nullptr, 0, D3D11_SDK_VERSION,
+                                           &display.device, nullptr, &display.context)));
+        for (auto size : sizes) {
+            Cell cell;
+            runRGB(display, size, cell);
+            printf("RGB probe %ux%u %s %u/%u\n", size.w, size.h, cell.cpuRGB ? "GDI" : "DXGI", cell.valid,
+                   cell.tested);
+            assert(!cell.cpuRGB && cell.state == State::Passed && cell.valid == frames &&
+                   cell.tested == frames);
+        }
+    }
     auto instance = GetModuleHandleW(nullptr);
     WNDCLASSW wc{};
     wc.hInstance = instance;
@@ -62,6 +79,9 @@ int wmain() {
         }
         assert(report.retryable && IsWindowEnabled(report.again));
         assert(report.cells[0][0].state == State::Passed && report.cells[0][2].state == State::Passed);
+        assert(report.cells.size() == 8 && std::size(englishRows) == 8);
+        for (const auto& cell : report.cells.back())
+            assert(cell.state == State::Passed && cell.valid == frames && cell.tested == frames);
         exportPanel("target/display-check/done.bmp", 96);
         if (!pass)
             SendMessageW(report.again, BM_CLICK, 0, 0);

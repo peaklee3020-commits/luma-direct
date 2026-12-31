@@ -215,6 +215,7 @@ void App::closed(SessionSlot& slot) {
             DestroyWindow(viewer);
         viewer = video = reconnect = nullptr;
         fullscreen = surfaceFocused = viewerParked = preferViewer = false;
+        homeAutoParkedForViewer = false;
         viewport.nativePixels = false;
         videoW = videoH = 0;
         displays = {};

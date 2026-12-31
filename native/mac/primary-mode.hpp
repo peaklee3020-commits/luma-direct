@@ -24,7 +24,7 @@ class PrimaryMode {
     static inline DisplayID retiring = 0;
     RetinaMode target{};
     unsigned fps = 0;
-    enum class Path { None, Native, Connecting, Mirrored } path = Path::None;
+    enum class Path { None, Native, Connecting, Mirrored, Headless } path = Path::None;
     unsigned checks = 0;
     bool verified = false;
     Mode applied;
@@ -176,9 +176,66 @@ class PrimaryMode {
         return retiring;
     }
     DisplayID helperID() const { return helper.displayID(); }
-    DisplayID source() const { return path == Path::Mirrored ? helperID() : original.primary; }
-    bool changed() const { return path == Path::Native || path == Path::Mirrored; }
-    bool valid() const { return verified && atTarget(); }
+    bool standalone() const { return path == Path::Headless; }
+    DisplayID source() const {
+        return path == Path::Mirrored || standalone() ? helperID() : original.primary;
+    }
+    bool changed() const { return path == Path::Native || path == Path::Mirrored || standalone(); }
+    bool valid() const {
+        if (!standalone())
+            return verified && atTarget();
+        auto id = helperID();
+        return verified && id && id == CGMainDisplayID() && CGDisplayIsActive(id) &&
+               !CGDisplayIsInMirrorSet(id) && noOtherOutput(id);
+    }
+
+    // An asleep monitor is still online. Only an affirmative empty topology
+    // permits creation of a standalone desktop. Never extend a locked one.
+    static bool noOtherOutput(DisplayID owned = 0) {
+        DisplayID ids[64]{};
+        uint32_t count = 0;
+        if (CGGetOnlineDisplayList(64, ids, &count) != kCGErrorSuccess)
+            return false;
+        return !count || (owned && count == 1 && ids[0] == owned);
+    }
+    bool beginHeadless(unsigned edge, unsigned rate) {
+        if (path != Path::None || retiringID() || !noOtherOutput())
+            return false;
+        auto size = virtualCanvas(edge);
+        if (size.w)
+            target = {{size.w / 2, size.h / 2}, 2};
+        else
+            target = {edge == 1280 ? Size{1280, 720} : Size{1920, 1080}, 1};
+        if (!helper.create(target, rate, true))
+            return false;
+        path = Path::Headless;
+        return true;
+    }
+    Result pollHeadless() {
+        auto id = helperID();
+        if (!standalone() || !id || !noOtherOutput(id))
+            return Result::Unavailable;
+        if (id != CGMainDisplayID() || CGDisplayIsActive(id) <= 0 || CGDisplayIsAsleep(id))
+            return Result::Waiting;
+        Mode current(CGDisplayCopyDisplayMode(id));
+        if (target.matches(current.get())) {
+            verified = true;
+            return Result::Ready;
+        }
+        // Some macOS versions initially attach the 1x mode. Only our own
+        // standalone output can be resized outside a mirror transaction.
+        if (!checks) {
+            Mode mode(helper.copyRequestedMode(target, true));
+            if (mode && noOtherOutput(id)) {
+                ++checks;
+                if (!configure([&](auto tx) {
+                        return !CGConfigureDisplayWithDisplayMode(tx, id, mode.get(), nullptr);
+                    }))
+                    return Result::Unavailable;
+            }
+        }
+        return Result::Waiting;
+    }
 
     Result begin(Size desired, unsigned rate) {
         if (path != Path::None || !desired.w || !desired.h || virtualCanvas(desired.w).h != desired.h)

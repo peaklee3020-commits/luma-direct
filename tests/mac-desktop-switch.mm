@@ -70,6 +70,29 @@ struct Session : LDSession {
         resume = nil;
         drainReady();
     }
+    void status(SCFrameStatus state) {
+        CVPixelBufferRef pixel = nullptr;
+        assert(!CVPixelBufferCreate(nullptr, 16, 16, kCVPixelFormatType_32BGRA, nullptr, &pixel));
+        CMVideoFormatDescriptionRef format = nullptr;
+        assert(!CMVideoFormatDescriptionCreateForImageBuffer(nullptr, pixel, &format));
+        CMSampleBufferRef sample = nullptr;
+        CMSampleTimingInfo timing{CMTimeMake(1, 60), kCMTimeZero, kCMTimeInvalid};
+        assert(!CMSampleBufferCreateReadyWithImageBuffer(nullptr, pixel, format, &timing, &sample));
+        auto attachments = (__bridge NSArray*)CMSampleBufferGetSampleAttachmentsArray(sample, true);
+        attachments.firstObject[SCStreamFrameInfoStatus] = @(state);
+        assert(output && stream);
+        [(LDDisplayStream*)output stream:stream didOutputSampleBuffer:sample ofType:SCStreamOutputTypeScreen];
+        CFRelease(sample);
+        CFRelease(format);
+        CVPixelBufferRelease(pixel);
+    }
+    void interruption(NSInteger errorCode) {
+        assert(output && stream);
+        [(LDDisplayStream*)output stream:stream
+                        didStopWithError:[NSError errorWithDomain:SCStreamErrorDomain
+                                                             code:errorCode
+                                                         userInfo:nil]];
+    }
     ~Session() {
         [manager stop];
         [manager stop];
@@ -80,10 +103,200 @@ struct Session : LDSession {
         // the transport releases its last reference.
         waitFor("all session leases released", [&] { return freed.load() && retired == started; });
         assert(!current && retired == started && !encoders && !extra.width && created == removed);
+        assert(!idleLease && !wakeLease);
         assert(main.width == originalWidth && main.scale == originalScale);
         host = nullptr;
     }
 };
+
+static void asleepAtConnect() {
+    for (bool web : {false, true}) {
+        Session s;
+        s.web = web;
+        s.holdWake = s.asleep = true;
+        s.side.width = 0;
+        s.start(web ? 3840 : 1920);
+        drainReady();
+        assert(s.error.empty() && !s.started && !s.created && !s.announced);
+        assert(s.idleLease && s.wakeRequests == 1 && !s.polls);
+        s.asleep = false;
+        s.expect(web ? s.extra : s.main, web ? 3840 : 1920);
+        assert(s.wakeRequests == 1 && s.idleLease);
+        assert(s.send({LD_MOVE, 0, 0}) == 1);
+    }
+    {
+        Session s;
+        s.asleep = s.holdWake = true;
+        s.start(2560);
+        [s.manager stop];
+        assert(!s.wakeLease && !s.idleLease);
+        s.asleep = false;
+        auto until = luma::Clock::now() + 350ms;
+        while (luma::Clock::now() < until)
+            pump();
+        assert(!s.started && !s.created && s.error.empty());
+    }
+    {
+        Session s;
+        s.denyPower = true;
+        s.start(1920);
+        s.expect(s.main, 1920);
+        assert(!s.wakeRequests);
+    }
+    puts("PASS asleep at connect, delayed display wake before 4K, cancel, power denial and release");
+}
+
+static void headlessStart() {
+    for (auto edge : {1280u, 1920u, 2560u, 3840u}) {
+        Session s;
+        s.main.width = s.side.width = 0;
+        s.web = edge == 2560;
+        s.start(edge);
+        s.expect(s.extra, edge);
+        assert(s.created == 1 && !s.mirrored && !s.commits && s.list.count == 1);
+        assert(s.extra.scale == (edge >= 2560 ? 2u : 1u));
+        assert(s.send({LD_MOVE, 65535, 65535}) == 1);
+        assert(s.last().position.x == edge / s.extra.scale - 1);
+        assert(s.last().position.y == s.height / s.extra.scale - 1);
+        [s.manager stop];
+        assert(s.removed == 1 && !s.idleLease);
+    }
+    {
+        Session s;
+        s.main.width = s.side.width = 0;
+        s.start(1920);
+        s.expect(s.extra, 1920);
+        s.main.width = 1920;
+        [s.manager refresh:0];
+        s.expect(s.main, 1920);
+        assert(s.removed == 1 && s.list.count == 1);
+        s.main.width = 0;
+        [s.manager refresh:0];
+        s.expect(s.extra, 1920);
+        assert(s.created == 2 && s.list.count == 1);
+    }
+    {
+        Session s;
+        s.permit = false;
+        s.main.width = s.side.width = 0;
+        s.start(1920);
+        assert(!s.error.empty() && !s.created && !s.idleLease && !s.wakeRequests);
+    }
+    puts("PASS headless main 720p to 4K, physical hotplug and removal, no monitor before permission");
+}
+
+static void sleepWhileConnected() {
+    for (auto state : {SCFrameStatusBlank, SCFrameStatusStopped, SCFrameStatusSuspended, SCFrameStatusIdle}) {
+        Session s;
+        s.side.width = 0;
+        s.start(state == SCFrameStatusStopped ? 3840 : 1920);
+        bool hidpi = state == SCFrameStatusStopped;
+        s.expect(hidpi ? s.extra : s.main, hidpi ? 3840 : 1920);
+        auto original = s.list.active;
+        s.status(SCFrameStatusIdle);
+        drainReady();
+        assert(!s.retired && !s.wakeRequests && s.error.empty());
+        assert(s.send({LD_BUTTON, 1, 1}) == 1);
+        s.holdWake = true;
+        if (state != SCFrameStatusIdle)
+            s.status(state); // The stop sample can precede the sleep notification.
+        s.asleep = true;
+        [s.manager refresh:0];
+        drainReady();
+        assert(s.error.empty() && s.idleLease && !s.removed);
+        waitFor("sleep recovery gate", [&] { return s.wakeRequests == 1 && !s.current; });
+        assert(s.send({LD_BUTTON, 1, 1}) == 2 && s.last().type == kCGEventLeftMouseUp);
+        assert(s.send({LD_KEY, 4, 1}) == 2);
+        s.asleep = false;
+        waitFor("same session after sleep", [&] { return s.started == 2; });
+        s.expect(hidpi ? s.extra : s.main, hidpi ? 3840 : 1920);
+        assert(s.list.active == original && s.wakeRequests == 1 && s.created == unsigned(hidpi));
+        assert(s.send({LD_MOVE, 65535, 0}) == 3 && s.last().position.x == 1919);
+    }
+    for (auto error : {SCStreamErrorUserStopped, SCStreamErrorUserDeclined}) {
+        Session s;
+        s.start(3840);
+        s.expect(s.extra, 3840);
+        s.asleep = true;
+        s.status(SCFrameStatusStopped);
+        s.interruption(error);
+        waitFor("capture explicitly stopped", [&] { return !s.error.empty(); });
+        auto until = luma::Clock::now() + 380ms;
+        while (luma::Clock::now() < until)
+            pump();
+        assert(s.started == 1 && !s.wakeRequests && !s.removed);
+    }
+    puts("PASS sleep on blank, stopped, suspended or scan, input gated, 4K retained, explicit stop honored");
+}
+
+static void wakeRaces() {
+    {
+        Session s;
+        s.holdStart = true;
+        s.start(1920);
+        waitFor("first start", [&] { return bool(s.resume); });
+        s.asleep = s.holdWake = true;
+        s.holdStart = false;
+        s.resume([NSError errorWithDomain:SCStreamErrorDomain code:SCStreamErrorFailedToStart userInfo:nil]);
+        s.resume = nil;
+        waitFor("sleep during startup", [&] { return !s.error.empty() || (s.wakeRequests && !s.current); });
+        assert(s.error.empty() && s.wakeRequests == 1 && !s.created);
+        s.asleep = false;
+        s.expect(s.main, 1920);
+        assert(s.started == 2);
+    }
+    {
+        Session s;
+        s.start(1920);
+        s.expect(s.main, 1920);
+        s.holdInput = true;
+        s.next = {LD_KEY, 4, 1};
+        s.input.release();
+        assert(s.inputTaken.try_acquire_for(2s));
+        s.asleep = true;
+        s.status(SCFrameStatusStopped);
+        waitFor("wake to same source", [&] { return s.started == 2; });
+        s.expect(s.main, 1920);
+        s.releaseInput.release();
+        assert(s.delivered.try_acquire_for(2s));
+        assert(s.send({LD_MOVE, 0, 0}) == 1 && s.last().type == kCGEventMouseMoved);
+    }
+    {
+        Session s;
+        s.start(1920);
+        s.expect(s.main, 1920);
+        for (unsigned i = 0; i < 2; ++i) {
+            s.status(SCFrameStatusBlank);
+            waitFor("attempt after blank", [&] { return s.started == 2 + i; });
+            s.expect(s.main, 1920);
+        }
+        s.status(SCFrameStatusBlank);
+        auto until = luma::Clock::now() + 1250ms;
+        while (luma::Clock::now() < until)
+            pump();
+        assert(s.error.empty() && s.started == 3 && !s.current && s.waitingFrames);
+        s.permit = false;
+        waitFor("permission withdrawal while waiting", [&] { return !s.error.empty(); });
+        assert(s.started == 3);
+    }
+    puts("PASS startup sleep, same-screen stale key, bounded blank retries, permission withdrawal");
+}
+
+static void delayedWake() {
+    Session s;
+    s.side.width = 0;
+    s.asleep = s.holdWake = true;
+    s.start(1920);
+    auto until = luma::Clock::now() + 2300ms;
+    while (luma::Clock::now() < until)
+        pump();
+    assert(s.error.empty() && s.waitingFrames == 1 && s.link->width && !s.current && !s.created);
+    assert(s.wakeRequests == 1 && !s.encoders && !s.send({LD_BUTTON, 1, 1}));
+    s.asleep = false;
+    s.expect(s.main, 1920);
+    assert(s.send({LD_MOVE, 0, 0}) == 1);
+    puts("PASS long wake sends an intra picture, idles without encoder, drops blind input, resumes");
+}
 
 static void switchScreens(unsigned edge, bool web, unsigned rate) {
     Session s;
@@ -502,6 +715,11 @@ static void stuckMode() {
 }
 int main() {
     @autoreleasepool {
+        asleepAtConnect();
+        headlessStart();
+        sleepWhileConnected();
+        wakeRaces();
+        delayedWake();
         switchScreens(2560, false, 120);
         switchScreens(3840, true, 60);
         primaryOnly();

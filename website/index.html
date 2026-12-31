@@ -1,0 +1,102 @@
+<main id="main">
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <div class="pitch">
+      <a class="release" href="release.html"><i></i> v@@VERSION@@ 已发布 <span></span> 查看更新 @@i.arrow@@</a>
+      <h1 id="hero-title">一套键鼠，<br><em>连通两台电脑。</em></h1>
+      <p>在 Windows 和 Mac 之间直接操作桌面、复制文件。自动选择低延迟线路，出门在外也能用手机浏览器连接。</p>
+      <div class="downloads">
+        <a class="btn solid" href="@@WIN@@">@@i.windows@@ 下载 Windows 版</a>
+        <a class="btn line" href="@@MAC@@">@@i.apple@@ 下载 macOS 版</a>
+      </div>
+      <div class="support">Windows 10 / 11 x64 · macOS 13+ <b>·</b> <a href="install.html">安装与校验 @@i.arrow@@</a></div>
+    </div>
+    <div class="showcase" aria-label="查看应用界面">
+      <div class="landscape">
+        <a class="screen" id="preview" href="media/v416/mac-sharing.png" aria-label="打开设备主页原图">
+          <div class="frame"><span></span><span></span><span></span><b>Luma Direct</b>@@i.expand@@</div>
+          <img src="media/v416/mac-sharing.png" alt="正在共享的 Mac 上仍可选择 Windows 设备，使用演示数据" width="1120" height="724" fetchpriority="high">
+        </a>
+      </div>
+      <div class="shots" data-switch aria-label="功能预览" role="group">
+        <button aria-pressed="true" data-img="sharing">@@i.monitor@@ 设备主页</button>
+        <button aria-pressed="false" data-img="session-web">@@i.globe@@ 浏览器访问</button>
+        <button aria-pressed="false" data-img="session-settings">@@i.sliders@@ 性能与键鼠</button>
+      </div>
+      <small class="visually-hidden">界面示例来自 0.4.16，使用演示数据。</small>
+    </div>
+  </section>
+  <section id="features" class="features section">
+    <div class="wrap">
+      <div class="eyebrow">产品优势</div>
+      <div class="titleline"><h2>远程办公，保留本地习惯</h2><a class="more" href="guide.html">完整使用手册 @@i.arrow@@</a></div>
+      <div class="triptych">
+        <article class="feature">
+          <div class="art routes" aria-hidden="true">
+            <svg viewBox="0 0 320 100" fill="none"><path d="M56 50C96 -14 224 -14 264 50M56 50C96 114 224 114 264 50" stroke="#96b9be" stroke-dasharray="4 5"/><path class="trace" d="M56 50H264" stroke="currentColor" stroke-width="2"/><circle cx="160" cy="50" r="8" fill="#fcffff" stroke="currentColor" stroke-width="2"/><circle cx="160" cy="50" r="4" fill="currentColor"/></svg>
+            <span>@@i.laptop@@</span><span>@@i.monitor@@</span>
+          </div>
+          <h3>直连优先，自动选路</h3><p>先用可达的 IP 建立连接，再实测局域网和公网 UDP 路径。即使从 NetBird 或 Tailscale 接入，也能在条件允许时切回更快的直连。</p>
+          <a href="guide.html#由控制端选择线路">了解如何选路 @@i.arrow@@</a>
+        </article>
+        <article class="feature">
+          <div class="art clarity" aria-hidden="true"><span>Aa 原色</span><span>Aa 原色</span><b>@@i.compare@@</b></div>
+          <h3>看清文字，也看清差异</h3><p>2K / 4K 模式提高桌面渲染密度。原生端可对合适的文字区域做无损 RGB 更新。拖动对照页的分割线，亲自比较合成桌面上的小字。</p>
+          <a href="@@QUALITY@@">对比文字画质 @@i.arrow@@</a>
+        </article>
+        <article class="feature">
+          <div class="art keys" aria-hidden="true"><kbd>Ctrl</kbd><kbd>C</kbd>@@i.swap@@<kbd>⌘</kbd><kbd>C</kbd></div>
+          <h3>跨系统复制，直接粘贴</h3><p>Ctrl 和 ⌘ 快捷键双向映射。双方开启相应权限后，文字、图片、文件和文件夹都能在两台电脑间复制粘贴。用 F7 切换远端输入法。</p>
+          <a href="guide.html#直接粘贴文件和文件夹">配置双向剪贴板 @@i.arrow@@</a>
+        </article>
+      </div>
+      <div class="benefits">
+        <div>@@i.swap@@<h3>同一应用，双向控制</h3><p>边共享桌面，边查看和连接其他设备。</p></div>
+        <div>@@i.key@@<h3>自己的设备，随时接入</h3><p>设置设备信任，登录系统后自动等待连接。</p></div>
+        <div>@@i.globe@@<h3>用浏览器临时访问</h3><p>共享端签发 WebRTC 链接，随时可以撤销。</p></div>
+      </div>
+      <aside class="proof">
+        <div><div class="eyebrow">性能验证</div><h3>一次点击，多久看到响应？</h3><p>在合成 Mac 桌面与 Wine 中的 Windows 接收端间，每组测量 32 次。计时从松开鼠标到提交画面，不含物理显示器响应。真实网络、显卡和屏幕都会影响结果。</p>
+          <a class="more" href="verification.html#原生操作响应">查看测试条件和完整数据 @@i.arrow@@</a></div>
+        <div class="numbers"><div><small>4K · 本机回环</small><b>17.99 <span>ms</span></b><small>操作响应中位数</small></div>
+          <div><small>4K · 模拟 24 ms 往返</small><b>52.03 <span>ms</span></b><small>100 Mbps · 1080p 显示区</small></div></div>
+      </aside>
+    </div>
+  </section>
+  <section id="start" class="section wrap start">
+    <div class="eyebrow">快速开始</div>
+    <div class="titleline"><h2>第一次连接</h2>
+      <div class="seg" data-switch role="group" aria-label="选择接入方式"><button aria-pressed="true" aria-controls="native">@@i.monitor@@ 电脑客户端</button><button aria-pressed="false" aria-controls="web">@@i.globe@@ 手机 / 浏览器</button></div>
+    </div>
+    <div class="steps" id="native">
+      <ol>
+        <li><h3>两台电脑安装同一款应用</h3><p>各自选择系统版本，<a href="install.html#先校验下载">核对 SHA-256</a> 后安装。Mac 版本使用本地签名，未公证。Windows 安装包未做代码签名。</p></li>
+        <li><h3>在被控电脑上点「开始共享」</h3><p>选择另一台电脑可以访问的网卡。首次在 Mac 上共享，请授予屏幕录制与辅助功能权限。看到「等待连接」后，记下临时配对码。</p></li>
+        <li><h3>选中设备，输入配对码</h3><p>在控制端选择已应答的设备，或者输入可达 IP。填入配对码，点「直连」。重新连接自己的电脑时，也可使用<a href="guide.html#让自己的电脑随时可连">已信任的设备</a>。</p></li>
+      </ol>
+      <a class="example" href="media/v416/mac-online.png"><img width="1120" height="724" loading="lazy" src="media/v416/mac-online.png" alt="设备列表的在线筛选示例"><small>设备列表 · 演示数据 @@i.expand@@</small></a>
+    </div>
+    <div class="steps" id="web" hidden>
+      <ol>
+        <li><h3>共享电脑，生成专用链接</h3><p>在电脑上配置共享，打开「浏览器访问」并新建链接。默认仅查看，需要操作时勾选「允许键盘与鼠标控制」。</p></li>
+        <li><h3>用浏览器打开完整链接</h3><p>确保手机能访问所选网卡。通过可信渠道核对共享端的证书指纹，确认后选画质、点「连接桌面」。完整链接是访问凭据，请勿公开。</p></li>
+        <li><h3>用触屏操作鼠标</h3><p>单指滑动移动指针，轻点左击、双击右击。双指滑动滚动页面，捏合缩放。可以打开虚拟键盘。用完后可从共享端<a href="security.html#撤销访问">撤销访问</a>。</p></li>
+      </ol>
+      <a class="example" href="media/v416/mac-web-sharing.png"><img width="716" height="398" loading="lazy" src="media/v416/mac-web-sharing.png" alt="在共享端管理浏览器链接的示例"><small>链接管理 · 演示数据 @@i.expand@@</small></a>
+    </div>
+    <div class="inline-links"><a class="more" href="quickstart.html">分步指南 @@i.arrow@@</a><a class="more" href="troubleshooting.html">遇到连接问题 @@i.arrow@@</a></div>
+  </section>
+  <section class="plans section" id="roadmap">
+    <div class="wrap plan-grid">
+      <div><div class="eyebrow">未来计划</div><h2>接下来做什么</h2><p>这些功能仍在规划中。现在可在手机上使用浏览器，电脑上使用原生应用。</p><a class="more" href="roadmap.html">阅读路线图 @@i.arrow@@</a></div>
+      <div class="schedule">
+        <article>@@i.phone@@<div><h3>Android 原生控制端</h3><p>为手机和平板优化硬件解码、触控手势与外接键鼠。</p></div></article>
+        <article>@@i.tablet@@<div><h3>iOS 与 iPadOS 原生控制端</h3><p>适配多任务窗口、触控板和移动网络切换。</p></div></article>
+        <article>@@i.server@@<div><h3>自建中转服务</h3><p>直连不可达时，通过自己管理的节点转发加密数据。</p></div></article>
+      </div>
+    </div>
+  </section>
+  <section class="wrap section resources">
+    <div><div class="eyebrow">参与项目</div><h2>从源码开始</h2><p>查看 Rust 核心、原生桌面端和 WebRTC 客户端的实现，复测数据，或反馈你遇到的问题。</p><a class="more" href="licensing.html">了解使用限制与许可 @@i.arrow@@</a></div>
+    <div class="gridlinks"><a href="@@REPO@@">@@i.github@@ GitHub 仓库 @@i.external@@</a><a href="build.html">@@i.code@@ 构建指南 @@i.arrow@@</a><a href="@@REPO@@/issues/new/choose">@@i.issue@@ 提交反馈 @@i.external@@</a><a href="contributing.html">@@i.branch@@ 参与贡献 @@i.arrow@@</a></div>
+  </section>
+</main>

@@ -9,6 +9,7 @@ struct Checks {
     std::atomic<unsigned> frames{0}, marker{0}, error{0};
 };
 static std::array<Checks, route.size()> seen;
+static std::atomic<unsigned> waiting = 0;
 static Pair* pair;
 
 // The offscreen DIB is the only bitmap whose pixels this test can read.
@@ -55,6 +56,11 @@ static int inspect(HDC, int, int, int, int, int sx, int sy, int w, int h, const 
                    const BITMAPINFO* info, UINT mode, DWORD op) {
     auto s = pair->link->s;
     const auto rev = ld_display_revision(s);
+    if (!rev && pair->edge == 3840 && w == 960 && h == 540) {
+        assert(info->bmiHeader.biWidth == 960 && info->bmiHeader.biHeight == -540);
+        ++waiting;
+        return h;
+    }
     assert(rev && rev <= route.size());
     const auto step = rev - 1;
     const auto size = dimensions(pair->edge, step);
@@ -114,6 +120,18 @@ int main(int argc, char** argv) {
         abort();
     });
     assert(!ld_select_display(s, 0));
+    if (session.edge == 3840 && std::string(argv[2]) == "quic") {
+        auto begin = Clock::now();
+        while (Clock::now() - begin < 19s) {
+            MSG msg;
+            while (PeekMessageW(&msg, wnd, 0, 0, PM_REMOVE))
+                DispatchMessageW(&msg);
+            if (Clock::now() - begin > 8s)
+                assert(waiting && c->width == 960 && c->height == 540 && !c->stop);
+            Sleep(8);
+        }
+        puts("PASS Windows decoded waiting picture before display selection and beyond first-frame timeout");
+    }
     for (unsigned step = 0; step < route.size(); ++step) {
         auto start = Clock::now();
         auto& checks = seen[step];

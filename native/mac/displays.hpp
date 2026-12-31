@@ -35,6 +35,7 @@ using DisplayID = CGDirectDisplayID;
 // host's layout in points, even if its new backing exceeds that edge.
 struct RetinaMode {
     Size points{};
+    unsigned scale = 2;
 
     static RetinaMode forDesktop(CGSize bounds) {
         if (!(bounds.width >= 16 && bounds.height >= 16 && bounds.width <= 3840 && bounds.height <= 3840) ||
@@ -42,7 +43,7 @@ struct RetinaMode {
             return {};
         return {{unsigned(bounds.width), unsigned(bounds.height)}};
     }
-    Size backing() const { return {points.w * 2, points.h * 2}; }
+    Size backing() const { return {points.w * scale, points.h * scale}; }
     bool matches(CGDisplayModeRef mode) const {
         auto size = backing();
         return mode && CGDisplayModeGetWidth(mode) == points.w && CGDisplayModeGetHeight(mode) == points.h &&
@@ -68,9 +69,10 @@ class VirtualMonitor {
     // A 4K helper may start at 1080p. Select the backing *without* applying
     // it here. The mirror, origin and resolution must change in a single
     // transaction so WindowServer doesn't temporarily resize a third desktop.
-    CGDisplayModeRef copyRequestedMode(RetinaMode target) const {
+    CGDisplayModeRef copyRequestedMode(RetinaMode target, bool primary = false) const {
         auto d = displayID();
-        if (!d || d == CGMainDisplayID() || CGDisplayIsActive(d) <= 0 || CGDisplayIsInMirrorSet(d))
+        if (!d || (d == CGMainDisplayID()) != primary || CGDisplayIsActive(d) <= 0 ||
+            CGDisplayIsInMirrorSet(d))
             return nullptr;
         auto current = CGDisplayCopyDisplayMode(d);
         if (target.matches(current))
@@ -94,7 +96,7 @@ class VirtualMonitor {
         CFRelease(all);
         return selected;
     }
-    bool create(RetinaMode target, unsigned fps) {
+    bool create(RetinaMode target, unsigned fps, bool standalone = false) {
         auto size = target.backing();
         if (screen || !size.w || !size.h)
             return false;
@@ -118,17 +120,18 @@ class VirtualMonitor {
         @try {
             auto d = (id<LDMonitorDescriptor>)[[descriptor alloc] init];
             d.queue = dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0);
-            d.name = @"Luma Direct · HiDPI";
+            d.name = standalone ? @"Luma Direct" : @"Luma Direct · HiDPI";
             d.vendorID = 0x32ad;
             d.productID = size.w;
             // Use a distinct identity so macOS does not restore an older 1x layout.
-            const auto serial = 0x4d000000u | (target.points.w << 12) | target.points.h;
+            const auto serial =
+                (standalone ? 0x53000000u : 0x4d000000u) | (target.points.w << 12) | target.points.h;
             d.serialNum = serial;
             if ([d respondsToSelector:@selector(setSerialNumber:)])
                 d.serialNumber = serial;
             d.maxPixelsWide = size.w;
             d.maxPixelsHigh = size.h;
-            constexpr double density = 220.;
+            const auto density = 110. * target.scale;
             d.sizeInMillimeters = CGSizeMake(size.w * 25.4 / density, size.h * 25.4 / density);
             d.whitePoint = CGPointMake(.3127, .3290);
             d.redPrimary = CGPointMake(.640, .330);
@@ -140,7 +143,7 @@ class VirtualMonitor {
                                                         refreshRate:fps > 60 ? 120. : 60.];
             if (!m || !d || !c)
                 return false;
-            c.hiDPI = 1;
+            c.hiDPI = target.scale == 2;
             c.modes = @[ m ];
             auto v = [(id<LDVirtualMonitor>)[display alloc] initWithDescriptor:d];
             if (!v || ![v applySettings:c] || !v.displayID)

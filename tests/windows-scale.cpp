@@ -212,9 +212,10 @@ void verify(Device& gpu, Size src, Size out) {
             raw.front() ^= 0x00ffffff;
             assert(renderer.showStill(f));
             check(src);
-            assert(!renderer.repaint() && !renderer.requestRefresh());
+            assert(renderer.repaint() && !renderer.requestRefresh());
             assert(SetWindowPos(wnd, nullptr, 0, 0, out.w, out.h, SWP_NOZORDER | SWP_NOACTIVATE));
-            assert(!renderer.repaint() && renderer.requestRefresh() && !renderer.requestRefresh());
+            assert(renderer.repaint() && renderer.filtered() && !renderer.requestRefresh());
+            checkPixels(gpu, renderer, src, out, raw);
             assert(renderer.showStill(f) && renderer.filtered() && !renderer.requestRefresh());
             check(out);
             checkPixels(gpu, renderer, src, out, raw);

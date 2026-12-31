@@ -17,13 +17,13 @@ case "$mode" in
 esac
 bin="$dir/$name"
 compiler=(/usr/bin/clang++ -std=c++20 -fobjc-arc -O2 -Wall -Wextra -Werror -I"$OPUS_INCLUDE")
-frameworks=(-framework Foundation -framework CoreGraphics -framework CoreVideo -framework CoreMedia)
+frameworks=(-framework Foundation -framework CoreGraphics -framework CoreVideo -framework CoreMedia -framework CoreText)
 "${compiler[@]}" -c "$source_file" -o "$bin.o"
 
 # Check the translation unit containing the production desktop implementation
 # before linking. The optional Rust static library itself uses dynamic loading.
-forbidden='CG(Display[A-Z]|Event|GetActiveDisplay|MainDisplay|Preflight|Request|VirtualDisplay|Configure|BeginDisplay|CompleteDisplay|CancelDisplay)|AXIsProcess'
-forbidden+='|NSClassFromString|TIS[A-Z]|objc_getClass|objc_lookUpClass|dlopen|dlsym|OBJC_CLASS_\$_(SC|NSEvent|NSApplication)'
+forbidden='CG(Display[A-Z]|Event|GetActiveDisplay|GetOnlineDisplay|MainDisplay|Preflight|Request|VirtualDisplay|Configure|BeginDisplay|CompleteDisplay|CancelDisplay)|AXIsProcess'
+forbidden+='|IOPM|NSClassFromString|TIS[A-Z]|objc_getClass|objc_lookUpClass|dlopen|dlsym|OBJC_CLASS_\$_(SC|NSEvent|NSApplication)'
 if [[ -z "$mode" ]]; then forbidden+='|ld_'; fi
 /usr/bin/nm -u "$bin.o" >"$bin.imports"
 if grep -E "_($forbidden)" "$bin.imports"; then

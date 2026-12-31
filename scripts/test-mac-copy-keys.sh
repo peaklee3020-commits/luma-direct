@@ -22,7 +22,7 @@ if grep -E "_($forbidden)" "$dir/imports"; then
 fi
 cargo build --offline --locked --release --lib
 "${compiler[@]}" "$dir/keys.o" native/mac/codec.mm "$CARGO_TARGET_DIR/release/libluma_direct.a" \
-    -framework Foundation -framework CoreGraphics -framework ImageIO -framework CoreMedia \
+    -framework Foundation -framework CoreGraphics -framework CoreText -framework ImageIO -framework CoreMedia \
     -framework CoreVideo -framework VideoToolbox -framework Security -framework SystemConfiguration \
     -o "$dir/keys"
 "$dir/keys"

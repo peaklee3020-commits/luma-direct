@@ -4,7 +4,7 @@ Unicode true
 !define PRODUCT "Luma Direct"
 !define APPKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\LumaDirect"
 Name "${PRODUCT}"
-OutFile "..\dist\Luma-Direct-0.4.15-Windows-x64-Setup.exe"
+OutFile "..\dist\Luma-Direct-0.4.16-Windows-x64-Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\Luma Direct"
 InstallDirRegKey HKCU "${APPKEY}" "InstallLocation"
 AllowRootDirInstall false
@@ -20,11 +20,11 @@ Var Problem
 Var Stamp
 Var Owned
 SetCompressor /SOLID lzma
-BrandingText "Luma Direct  0.4.15"
-VIProductVersion "0.4.15.0"
+BrandingText "Luma Direct  0.4.16"
+VIProductVersion "0.4.16.0"
 VIAddVersionKey "ProductName" "Luma Direct"
 VIAddVersionKey "FileDescription" "Luma Direct Setup"
-VIAddVersionKey "FileVersion" "0.4.15"
+VIAddVersionKey "FileVersion" "0.4.16"
 VIAddVersionKey "LegalCopyright" "Luma Direct"
 !define MUI_ICON "..\assets\Luma.ico"
 !define MUI_UNICON "..\assets\Luma.ico"
@@ -57,7 +57,7 @@ Function DisplayDriverSetup
  InitPluginsDir
  ClearErrors
  SetOutPath "$PLUGINSDIR"
- File "/oname=LumaDisplaySetup.exe" "..\dist\Luma-Direct-0.4.15-Windows-x64-Display-Setup.exe"
+ File "/oname=LumaDisplaySetup.exe" "..\dist\Luma-Direct-0.4.16-Windows-x64-Display-Setup.exe"
  IfErrors failed
  ExecShellWait "runas" "$PLUGINSDIR\LumaDisplaySetup.exe"
  IfErrors failed done
@@ -289,7 +289,7 @@ Section "Luma Direct"
  !insertmacro Link "$DESKTOP\Luma Direct.lnk"
  WriteRegStr HKCU "${APPKEY}" "DisplayName" "${PRODUCT}"
  WriteRegStr HKCU "${APPKEY}" "InstallLocation" "$INSTDIR"
- WriteRegStr HKCU "${APPKEY}" "DisplayVersion" "0.4.15"
+ WriteRegStr HKCU "${APPKEY}" "DisplayVersion" "0.4.16"
  WriteRegStr HKCU "${APPKEY}" "DisplayIcon" "$INSTDIR\LumaDirect.exe"
  WriteRegStr HKCU "${APPKEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
  WriteRegDWORD HKCU "${APPKEY}" "NoModify" 1

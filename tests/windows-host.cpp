@@ -807,6 +807,40 @@ void staleViewer() {
     DestroyWindow(a.home);
     puts("PASS lost connection hides stale image while presentation drains and shows cause");
 }
+void firstFrameFailure() {
+    using namespace luma;
+    for (bool manual : {false, true}) {
+        App a;
+        auto style = WS_OVERLAPPEDWINDOW | WS_VISIBLE;
+        a.home =
+            CreateWindowW(L"STATIC", L"Test home", style, 0, 0, 180, 110, nullptr, nullptr, nullptr, nullptr);
+        a.viewer =
+            CreateWindowW(L"STATIC", L"Test view", style, 0, 0, 180, 110, nullptr, nullptr, nullptr, nullptr);
+        assert(a.home && a.viewer);
+        a.outbound.link = std::make_shared<Link>(nullptr);
+        a.outbound.link->stop = true;
+        a.outbound.live = true;
+        a.outbound.jobs = std::make_shared<Jobs>();
+        a.outbound.jobs->count = 1;
+        a.trayIcon.attach(a.home, GetModuleHandleW(nullptr), nullptr);
+        a.pendingAutoPark = 2;
+        a.autoPark();
+        assert(a.homeParked && !IsWindowVisible(a.home) && IsWindowVisible(a.viewer));
+        if (manual)
+            a.park(a.viewer);
+        a.ended(a.outbound, L"已断开", false);
+        assert(!IsWindowVisible(a.viewer));
+        assert(a.homeParked == manual && !!IsWindowVisible(a.home) == !manual);
+        a.outbound.jobs->count = 0;
+        a.tick();
+        assert(!a.viewer && !a.outbound.link && !!IsWindowVisible(a.home) == !manual);
+        assert(a.bad && a.status.find(L"画面") != wstring::npos);
+        a.trayIcon.detach();
+        DestroyWindow(a.home);
+    }
+    additions = removals = connectedTips = 0;
+    puts("PASS first-frame failure restores auto-parked home, retains the reason and respects manual hide");
+}
 void quitBoth() {
     using namespace luma;
     App a;
@@ -1912,6 +1946,7 @@ int main(int argc, char** argv) {
     assert(argc == 4);
     setbuf(stdout, nullptr);
     staleViewer();
+    firstFrameFailure();
     quitBoth();
     unavailableCredentials();
     bool first = std::string(argv[1]) == "first";

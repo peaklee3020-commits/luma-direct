@@ -1,6 +1,6 @@
 # Luma Direct 0.4.9 验证记录
 
-> 这是 0.4.9 的历史测试记录。对应的历史安装包未随本次发布提供。[查看 0.4.15 结果](VERIFICATION.md)。
+> 这是 0.4.9 的历史测试记录。对应的历史安装包未随本次发布提供。[查看当前版测试](VERIFICATION.md)。
 
 2026-12-29，Apple Silicon Mac。测试覆盖真实 Mac 虚拟显示器、合成画面、Windows x64 安装包和 Chrome WebRTC。自动化中的 Windows 程序运行在隔离的 Wine 环境。另有 Windows 真机作为控制端连入 Mac 的实测。测试程序没有向用户桌面投递键鼠，也没有保存桌面内容。
 

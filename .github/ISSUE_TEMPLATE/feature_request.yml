@@ -1,0 +1,28 @@
+name: 功能建议 · Feature request
+description: 描述希望改进的远程使用场景
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先查阅[使用指南](https://github.com/peaklee3020-commits/luma-direct/blob/main/docs/GUIDE.zh-CN.md)。请勿提交设备地址、真实凭据或文件。
+        Describe the workflow with a fictional example. Do not post credentials or access links.
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 使用场景 · What are you trying to do?
+      description: 说明控制方向、系统、原生或网页以及目前遇到的困难。
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 期望的操作与结果 · What should happen?
+      description: 给出一个可验证的例子。涉及权限时，请说明设备所有者如何启用或撤销授权。
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 现有方法和限制 · Alternatives and constraints

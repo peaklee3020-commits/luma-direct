@@ -15,4 +15,4 @@ shift 2 || true
   -O3 -Wl,-dead_strip -Wl,-x -I"$OPUS_INCLUDE" native/mac/*.mm "$OPUS_ROOT/opus-build-$arch/.libs/libopus.a" "$rust" -framework AudioToolbox -framework CoreAudio -framework ImageIO -framework Carbon -framework AppKit -framework CoreMedia -framework QuartzCore \
   -framework ScreenCaptureKit -framework AVFoundation -framework CoreVideo -framework VideoToolbox \
   -framework CoreGraphics -framework ApplicationServices -framework SystemConfiguration -framework Security \
-  -framework Foundation -framework ServiceManagement "$@" -o "$output"
+  -framework Foundation -framework ServiceManagement -framework IOKit -framework CoreText "$@" -o "$output"

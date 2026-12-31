@@ -88,6 +88,13 @@ try {
         document.querySelector("#systemAudio").checked=false;
         document.querySelector("#connect").click()`);
     await until('document.querySelector("#hold")?.hidden && document.querySelector("video").videoWidth>0','first frame');
+    if (process.env.LUMA_TEST_DISPLAY_SLEEP) {
+        assert.equal(await js('document.querySelector("video").videoWidth'),960);
+        await sleep(18500);
+        assert.equal(await js('document.querySelector("video").videoWidth'),960);
+        await until(`document.querySelector('video').videoWidth===${edge}`,'full-resolution wake');
+        console.log('PASS WebRTC stayed up through 21 s of display sleep and decoded the requested desktop');
+    }
     for(const [index,id] of [1,2,1,2].entries()){
         const selector='#displayTabs button[data-screen="'+id+'"]';
         if(index)await js('document.querySelector('+JSON.stringify(selector)+').click()');

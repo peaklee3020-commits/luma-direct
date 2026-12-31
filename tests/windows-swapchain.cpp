@@ -6,6 +6,7 @@
 #include "../native/windows/yuv.hpp"
 #include <cassert>
 #include <cstdio>
+#include <cstring>
 using namespace luma;
 #define SUCCESS(expr)                                                                                        \
     do {                                                                                                     \
@@ -120,7 +121,64 @@ static int checkArray(Device& device, HWND window) {
     puts("PASS DXGI NV12 actual array slices, mapped row pitch and coded height, both display modes");
     return 0;
 }
-static int verify(const Size v, unsigned stride, unsigned rows) {
+// Read only the synthetic input snapshot. A flip-discard buffer cannot be
+// consulted after Present. Each byte must survive reuse of the wire buffer,
+// a hidden window, transient patches and a switch to/from padded video.
+static unsigned verifyNative(Device& d, Renderer& r, Size v, IMFSample* s, unsigned rows, unsigned round) {
+    unsigned checks = 0;
+    auto copy = d.texture(v, DXGI_FORMAT_B8G8R8A8_UNORM, 0, true);
+    assert(copy);
+    auto check = [&](const std::vector<uint32_t>& expected) {
+        assert(r.retained && !r.scale.source() && r.chain);
+        d.context->CopyResource(copy.Get(), r.retained.Get());
+        D3D11_MAPPED_SUBRESOURCE m{};
+        assert(SUCCEEDED(d.context->Map(copy.Get(), 0, D3D11_MAP_READ, 0, &m)));
+        assert(m.RowPitch >= v.w * 4);
+        for (unsigned y = 0; y < v.h; ++y)
+            assert(!memcmp(static_cast<const uint8_t*>(m.pData) + size_t(y) * m.RowPitch,
+                           expected.data() + size_t(y) * v.w, v.w * 4));
+        d.context->Unmap(copy.Get(), 0);
+        ++checks;
+    };
+    LDMedia f{};
+    f.width = v.w;
+    f.height = v.h;
+    f.codec = LD_RGB;
+    f.len = size_t(v.w) * v.h * 4;
+    std::vector<uint32_t> base(v.w * v.h);
+    for (unsigned y = 0; y < v.h; ++y)
+        for (unsigned x = 0; x < v.w; ++x)
+            base[y * v.w + x] =
+                0xff000000 | (((y + round) & 255) << 16) | ((x & 255) << 8) | ((x + y + round * 11) & 255);
+    auto send = [&](LDUpload u, unsigned cost, const std::vector<uint32_t>& pixels) {
+        f.upload = u;
+        auto tmp = pixels;
+        f.data = reinterpret_cast<const uint8_t*>(tmp.data());
+        assert(r.showStill(f));
+        std::fill(tmp.begin(), tmp.end(), 0xff00ff00);
+        assert(r.repaint() && r.textureBytes() == cost);
+        check(pixels);
+    };
+    send({0, 51, 0, 0, 0, 0}, f.len, base);
+    auto transient = base;
+    transient[4 * v.w + 3] ^= 0xffffff;
+    send({51, 51, 3, 4, 4, 5}, 4, transient);
+    send({51, 51, 0, 0, 0, 0}, 4, base);
+    for (unsigned i = 0; i < 12; ++i) {
+        const unsigned x = v.w - 1 - ((i + round * 37) % v.w), y = v.h - 1 - ((round * 17) % v.h);
+        base[y * v.w + x] ^= 0xff88ff;
+        send({51 + i, 52 + i, x, y, x + 1, y + 1}, 4, base);
+    }
+    assert(r.show(s, {v.w, rows}, v) && r.repaint());
+    check(r.rgb);
+    send({63, 64, 3, 4, 4, 5}, f.len, base);
+    f.codec = LD_PREDICTED;
+    send({64, 64, 3, 4, 4, 5}, f.len, transient);
+    f.codec = LD_RGB;
+    send({64, 65, 0, 0, 0, 0}, f.len, base);
+    return checks;
+}
+static int verify(const Size v, unsigned stride, unsigned rows, bool soak = false) {
     HWND w = CreateWindowW(L"STATIC", L"Luma fixture", WS_POPUP, 0, 0, v.w, v.h, nullptr, nullptr,
                            GetModuleHandleW(nullptr), nullptr);
     assert(w);
@@ -213,6 +271,27 @@ static int verify(const Size v, unsigned stride, unsigned rows) {
     assert(r.show(s.Get(), {v.w, rows}, v));
     assert(r.chain.Get() == original);
     puts("PASS malformed rows skipped, four capture resizes on the same swap chain");
+    const auto started = GetTickCount64();
+    UINT first = 0;
+    SUCCESS(r.chain->GetLastPresentCount(&first));
+    unsigned checks = 0, rounds = 0;
+    do {
+        const auto next = GetTickCount64() + 500;
+        checks += verifyNative(d, r, v, s.Get(), rows, rounds++);
+        assert(r.chain.Get() == original);
+        if (!soak)
+            break;
+        if (rounds % 60 == 0)
+            printf("DXGI soak %u rounds, %u full-frame comparisons\n", rounds, checks);
+        auto now = GetTickCount64();
+        if (now < next)
+            Sleep(DWORD(next - now));
+    } while (GetTickCount64() - started < 300000);
+    SUCCESS(r.chain->GetLastPresentCount(&presented));
+    assert(checks == rounds * 19 && presented - first == checks * 2);
+    printf("PASS %ux%u native RGB retained across repaint, 1-pixel updates, prediction and padded NV12"
+           " (%u comparisons, %u presents in %llu ms)\n",
+           v.w, v.h, checks, presented - first, GetTickCount64() - started);
     r.chain.Reset();
     d.context->Flush();
     if (v.w == 640) {
@@ -223,7 +302,11 @@ static int verify(const Size v, unsigned stride, unsigned rows) {
     return 0;
 }
 
-int main() {
+int main(int argc, char** argv) {
+    if (argc > 2 || (argc == 2 && strcmp(argv[1], "--soak"))) {
+        fputs("Usage: windows-swapchain.exe [--soak]\n", stderr);
+        return 2;
+    }
     setbuf(stdout, nullptr);
     MediaRuntime media;
     assert(media);
@@ -233,5 +316,5 @@ int main() {
     checkPattern({3840, 2160}, 4096, 2176);
     if (auto code = verify({640, 360}, 768, 368))
         return code;
-    return verify({1920, 1080}, 2048, 1088);
+    return verify({1920, 1080}, 2048, 1088, argc == 2);
 }

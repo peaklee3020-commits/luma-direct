@@ -28,7 +28,7 @@ if [[ "$mode" != win ]]; then
     codesign --force --sign "${MAC_IDENTITY:--}" --options runtime "$root/Luma Direct.app"
     codesign --verify --deep --strict --verbose=2 "$root/Luma Direct.app"
     lipo "$contents/MacOS/LumaDirect" -verify_arch arm64 x86_64
-    dmg="dist/Luma-Direct-0.4.15-macOS-Universal.dmg"
+    dmg="dist/Luma-Direct-0.4.16-macOS-Universal.dmg"
     hdiutil create -ov -volname "Luma Direct" -fs HFS+ -format UDZO -srcfolder "$root" "$dmg"
     hdiutil verify "$dmg"
 fi

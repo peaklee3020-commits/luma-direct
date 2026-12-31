@@ -18,6 +18,7 @@ if [[ "${1:-}" != --run ]]; then
     /usr/bin/clang++ -std=c++20 -Wall -Wextra -Werror -O2 -fobjc-arc \
         tests/display-bridge-host.mm native/mac/codec.mm target/release/libluma_direct.a \
         -framework Foundation -framework CoreMedia -framework CoreVideo -framework VideoToolbox \
+        -framework CoreGraphics -framework CoreText \
         -framework Security -framework SystemConfiguration -o "$work/host"
     # The viewer includes gpu.cpp with a memory-only presentation sink.
     x86_64-w64-mingw32-clang++ -I"$OPENH264/codec/api" -std=c++20 -Wall -Wextra -Werror -O2 \

@@ -543,27 +543,43 @@ bool Renderer::configureSurface(Size size) {
         canvas = next;
         return true;
     };
-    if (desired.w != size.w && scale.prepare(gpu.device.Get(), size, desired) && resize(desired))
+    if (desired.w != size.w && scale.prepare(gpu.device.Get(), size, desired) && resize(desired)) {
+        retained.Reset();
         return true;
-    // Even if ResizeBuffers fails, the next source will be an empty texture.
-    resident = {};
+    }
+    // Never upload CPU bytes or run video processing directly against a
+    // rotating flip-discard buffer. Keep a single complete BGRA picture
+    // for either producer, including native-size and compatibility display.
+    if (scale.source() || !retained)
+        resident = {};
     scale.release();
-    return resize(size);
+    if (!resize(size))
+        return false;
+    if (!retained) {
+        D3D11_TEXTURE2D_DESC desc{};
+        desc.Width = size.w;
+        desc.Height = size.h;
+        desc.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
+        desc.MipLevels = desc.ArraySize = desc.SampleDesc.Count = 1;
+        desc.BindFlags = D3D11_BIND_RENDER_TARGET;
+        if (FAILED(gpu.device->CreateTexture2D(&desc, nullptr, &retained)))
+            return false;
+    }
+    return true;
 }
 bool Renderer::submit(Tex& back, const D3D11_BOX* dirty) {
-    resident = {};
     if (scale.source() && !scale.draw(gpu.device.Get(), gpu.context.Get(), back.Get(), dirty)) {
         // Keep the last complete input while restoring the plain DXGI path.
-        Tex latest = scale.source();
+        retained = scale.source();
         back.Reset();
         scale.disable();
         if (!configureSurface(current) || FAILED(chain->GetBuffer(0, IID_PPV_ARGS(&back))))
             return false;
-        gpu.context->CopyResource(back.Get(), latest.Get());
     }
+    if (!scale.source())
+        gpu.context->CopyResource(back.Get(), retained.Get());
     if (FAILED(chain->Present(0, 0)))
         return false;
-    retained.Reset();
     refreshPending = false;
     cached = {};
     return true;
@@ -594,28 +610,26 @@ bool Renderer::presentBGRA(const void* data, Size size, LDUpload next) {
         return false;
     Tex back;
     if (configureSurface(size) && SUCCEEDED(chain->GetBuffer(0, IID_PPV_ARGS(&back)))) {
-        if (!scale.source() || !validUpload(next, size))
+        if (!validUpload(next, size))
             next = {};
         // Only a retained source with exactly the decoder's local snapshot
         // can accept patches. Coalesced advances, video, predictions, GDI,
-        // 1:1, resizes and decoder resets take the complete frame instead.
+        // resizes and decoder resets take the complete frame instead.
         bool partial = next.base && resident.current == next.base;
         D3D11_BOX box{};
         if (partial) {
             box = dirtyRegion(resident, next);
             if (box.right) {
                 auto bytes = static_cast<const uint8_t*>(data) + 4 * (box.top * size.w + box.left);
-                gpu.context->UpdateSubresource(scale.source(), 0, &box, bytes, size.w * 4, 0);
+                gpu.context->UpdateSubresource(picture(), 0, &box, bytes, size.w * 4, 0);
                 uploadBytes = (box.right - box.left) * (box.bottom - box.top) * 4;
             }
         } else {
             uploadBytes = size.w * size.h * 4;
-            gpu.context->UpdateSubresource(scale.source() ? scale.source() : back.Get(), 0, nullptr, data,
-                                           size.w * 4, uploadBytes);
+            gpu.context->UpdateSubresource(picture(), 0, nullptr, data, size.w * 4, uploadBytes);
         }
         if (submit(back, partial ? &box : nullptr)) {
-            if (scale.source())
-                resident = next;
+            resident = next;
             return true;
         }
     }
@@ -641,8 +655,8 @@ bool Renderer::software(const uint8_t* p, int stride, unsigned rows, Size size) 
     return repaint();
 }
 bool Renderer::requestRefresh() {
-    // Native-size frames normally go directly to a flip buffer. If the
-    // desktop stops changing there, ask only once when it needs filtering.
+    // If the last picture was lost during a failed resize, request just
+    // one replacement even if no new frames arrive on a static desktop.
     if (!chain || cached.w || retained || scale.source() || refreshPending)
         return false;
     Size view = fitted(current);
@@ -653,19 +667,15 @@ bool Renderer::repaint() {
     if (chain && (scale.source() || retained) && !cached.w) {
         // Keep the last complete source through a static fit -> 1:1 -> fit
         // round trip. Never pin a swap-chain buffer across ResizeBuffers.
-        if (!retained)
-            retained = scale.source();
-        Tex latest = retained, back;
+        Tex latest = picture(), back;
         if (!configureSurface(current) || FAILED(chain->GetBuffer(0, IID_PPV_ARGS(&back))))
             return false;
-        auto* target = scale.source() ? scale.source() : back.Get();
-        if (target != latest.Get())
+        auto* target = picture();
+        if (target != latest.Get()) {
+            resident = {};
             gpu.context->CopyResource(target, latest.Get());
-        if (!submit(back))
-            return false;
-        if (!scale.source())
-            retained = std::move(latest);
-        return true;
+        }
+        return submit(back);
     }
     if (!cached.w || !cached.h)
         return false;
@@ -716,7 +726,7 @@ bool Renderer::blitNV12(ID3D11Texture2D* src, Size size) {
     resident = {};
     Tex back;
     if (!configureSurface(size) || FAILED(chain->GetBuffer(0, IID_PPV_ARGS(&back))) ||
-        !converter.blit(src, 0, size, scale.source() ? scale.source() : back.Get(), size))
+        !converter.blit(src, 0, size, picture(), size))
         return false;
     return submit(back);
 }

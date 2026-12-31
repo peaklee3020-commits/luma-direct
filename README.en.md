@@ -1,10 +1,16 @@
+<img src="assets/Luma.png" width="76" height="76" align="right" alt="Luma Direct">
+
 # Luma Direct
 
 **Use a Mac and a Windows PC as a single workstation.** Run the same application on each computer to share a desktop, control another machine or do both at once. A desktop or mobile browser can connect through a link issued by the host.
 
-[中文](README.md) · [Release 0.4.15](https://github.com/peaklee3020-commits/luma-direct/releases/tag/v0.4.15) · [Documentation](docs/README.md) · [Security](SECURITY.md#english) · [License](LICENSE)
+[Website](https://peaklee3020-commits.github.io/luma-direct/) · [English guide](https://peaklee3020-commits.github.io/luma-direct/english.html) · [中文](README.md) · [Release 0.4.16](https://github.com/peaklee3020-commits/luma-direct/releases/tag/v0.4.16) · [Documentation](docs/README.md) · [Security](SECURITY.md#english) · [License](LICENSE)
 
-![The 0.4.15 dashboard with synthetic devices. One incoming session is active while other devices remain selectable.](docs/v415/mac-sharing.png)
+**[Roadmap](docs/ROADMAP.md)** · Native Android and iOS / iPadOS controllers and an optional self-hosted relay are planned. Mobile browser access is available today.
+
+[Changelog](CHANGELOG.md) · [Report a bug](https://github.com/peaklee3020-commits/luma-direct/issues/new?template=bug_report.yml) · [Suggest a feature](https://github.com/peaklee3020-commits/luma-direct/issues/new?template=feature_request.yml) · [Contributing](CONTRIBUTING.md#english)
+
+![The 0.4.16 dashboard with synthetic devices. One incoming session is active while other devices remain selectable.](docs/v416/mac-sharing.png)
 
 ## Where it helps
 
@@ -12,14 +18,15 @@
 - **Move between networks.** Start from a reachable LAN or VPN address. After authentication the peers can test alternative UDP paths and switch using measured latency and loss. The native client supports automatic fallback, UDP-only and TCP-only modes. No Luma account or central device directory is required.
 - **Keep familiar shortcuts.** Windows Ctrl+C/V maps to Command+C/V on Mac. Press F7 to switch the remote input source. With permission on both devices, paste text, images, files and folders between Finder and Explorer. The two native endpoints support one incoming and one outgoing session at the same time.
 - **Connect without installing a viewer.** Issue a revocable HTTPS link for WebRTC access from a phone or computer. The browser supports display switching, system audio, mouse, touch gestures and a virtual keyboard matching the host OS.
+- **Stay connected during a display interruption.** The host retries capture and pauses input to the unavailable desktop. A Mac can request a temporary virtual primary display when no monitor is online. Windows needs an active physical or virtual desktop. A session can wake a monitor. OS sign-in, secure desktops and full system sleep still limit access.
 
 ## Download and connect
 
 | Device | Download |
 | --- | --- |
-| Windows 10 / 11 x64 | [Setup, per user](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.15/Luma-Direct-0.4.15-Windows-x64-Setup.exe) |
-| macOS 13 or newer on Apple Silicon or Intel | [Universal DMG](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.15/Luma-Direct-0.4.15-macOS-Universal.dmg) |
-| Source and integrity | [Full source](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.15/Luma-Direct-0.4.15-Source.tar.gz) · [SHA-256 manifest](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.15/SHA256SUMS-0.4.15.txt) |
+| Windows 10 / 11 x64 | [Setup, per user](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.16/Luma-Direct-0.4.16-Windows-x64-Setup.exe) |
+| macOS 13 or newer on Apple Silicon or Intel | [Universal DMG](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.16/Luma-Direct-0.4.16-macOS-Universal.dmg) |
+| Source and integrity | [Full source](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.16/Luma-Direct-0.4.16-Source.tar.gz) · [SHA-256 manifest](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.16/SHA256SUMS-0.4.16.txt) |
 
 The macOS app is ad-hoc signed and has not been notarized by Apple. The Windows app and installers lack Authenticode signatures. Verify the source and checksum and follow your device policy. Use `shasum -a 256 <file>` on macOS or `Get-FileHash -Algorithm SHA256 <file>` in PowerShell. Compare the result with the entry for that exact filename.
 
@@ -41,16 +48,16 @@ The default ingress preference is NetBird, then Tailscale, then LAN. Native shar
 
 ## Performance evidence
 
-The [test report](docs/VERIFICATION.md) documents the environment, measurements and limitations. An offline [image comparison](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.15/Luma-Direct-0.4.15-Quality.html) lets you compare synthetic text rendered through the Windows pipeline with and without enhancement. At 1440p and 4K, the enhanced path reproduced all 180 RGB frames of that specific fixture exactly.
+The [test report](docs/VERIFICATION.md) documents the environment, measurements and limitations. An offline [image comparison](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.16/Luma-Direct-0.4.16-Quality.html) lets you compare synthetic text rendered through the Windows pipeline with and without enhancement. At 1440p and 4K, the enhanced path reproduced all 180 RGB frames of that specific fixture exactly.
 
-With a synthetic 4K host on macOS, a Windows receiver running under Wine, 24 ms simulated RTT, 100 Mbps and a 1080p viewport, 32 clicks had a median response of **48.17 ms** and p90 of **56.89 ms**. Timing ends at submission for display and excludes panel scanout. The result is specific to the fixture. Real systems depend on hardware, network conditions and workload.
+With a synthetic 4K host on macOS, a Windows receiver running under Wine, 24 ms simulated RTT, 100 Mbps and a 1080p viewport, 32 clicks had a median response of **52.03 ms** and p90 of **57.53 ms**. Timing ends at submission for display and excludes panel scanout. The result is specific to the fixture. Real systems depend on hardware, network conditions and workload.
 
 ## Build
 
 The tested build host is an Apple Silicon Mac with Xcode Command Line Tools and Python 3. The bootstrap script downloads a local Rust toolchain, cross-compiler and build dependencies. Allow at least 20 GB for a full build and tests.
 
 ```bash
-git clone --branch v0.4.15 https://github.com/peaklee3020-commits/luma-direct.git
+git clone --branch v0.4.16 https://github.com/peaklee3020-commits/luma-direct.git
 cd luma-direct
 scripts/bootstrap-mac.sh
 scripts/package.sh

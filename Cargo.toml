@@ -1,6 +1,6 @@
 [package]
 name = "luma-direct"
-version = "0.4.15"
+version = "0.4.16"
 edition = "2021"
 publish = false
 description = "Native remote desktop for macOS and Windows with adaptive direct connections and WebRTC access"

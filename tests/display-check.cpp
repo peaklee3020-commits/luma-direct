@@ -1,5 +1,5 @@
-// A standalone offline Windows probe. The only inputs are the two sets of
-// embedded VideoToolbox fixtures. No desktop duplication, user input or
+// A standalone offline Windows probe. Inputs are synthetic RGB patterns
+// and embedded VideoToolbox fixtures. No desktop duplication, user input or
 // transport is linked. The standard decoder and renderer compile unmodified.
 #include "../native/windows/codec.hpp"
 #include "../native/windows/decode-order.hpp"
@@ -22,14 +22,16 @@ extern "C" void ld_still(LDSession*, const uint8_t*, size_t, uint32_t, uint32_t)
 namespace {
 using namespace luma;
 using namespace stripeFixture;
-constexpr unsigned rowCount = 7, colCount = std::size(sizes);
+constexpr unsigned rgbRow = 7, rowCount = rgbRow + 1, colCount = std::size(sizes);
+constexpr unsigned total = rowCount * colCount;
 constexpr const wchar_t* names[] = {L"H.264    软件解码", L"H.264    D3D11 解码", L"H.264    显卡转色",
                                     L"H.264    兼容显示", L"HEVC     D3D11 解码", L"HEVC     显卡转色",
-                                    L"HEVC     兼容显示"};
+                                    L"HEVC     兼容显示", L"RGB       原色重绘"};
 enum class State { Pending, Checking, Passed, Unavailable, Partial, Mismatch };
 struct Cell {
     State state = State::Pending;
     unsigned valid = 0, tested = 0;
+    bool cpuRGB = false;
     void record(bool correct) {
         ++tested;
         if (correct)
@@ -202,6 +204,79 @@ void runClip(Device& device, const Clip& packets, unsigned codec, unsigned row, 
         compatible.finish(available);
     }
 }
+// The desktop reconstruction has already produced BGRA when it reaches
+// showStill. Verify the full picture after moving a small transient patch,
+// replacing the baseline, interleaving NV12 and requesting a repaint.
+void runRGB(Device& gpu, Size size, Cell& result) {
+    Window window(size);
+    Renderer renderer(gpu, window.value);
+    const auto count = size_t(size.w) * size.h;
+    std::vector<uint32_t> pixels(count);
+    NVPicture video{size, Bytes(count * 3 / 2, 128)};
+    LDMedia frame{};
+    frame.codec = LD_RGB;
+    frame.width = size.w;
+    frame.height = size.h;
+    frame.len = count * 4;
+    frame.data = reinterpret_cast<const uint8_t*>(pixels.data());
+    Tex readback;
+    auto paint = [&](unsigned x, unsigned y, unsigned step) {
+        return 0xff000000u | ((x + step * 11) & 255) << 16 | ((y + step * 13) & 255) << 8 |
+               ((x ^ y ^ step) & 255);
+    };
+    for (unsigned i = 0; i < frames && !cancelling && window.value; ++i) {
+        const auto id = i / 8 + 1;
+        const bool reference = i % 8 == 0;
+        if (reference) {
+            for (unsigned y = 0; y < size.h; ++y)
+                for (unsigned x = 0; x < size.w; ++x)
+                    pixels[size_t(y) * size.w + x] = paint(x, y, id);
+        }
+        if (i % 8 == 4 && !renderer.showGenerated(video, size))
+            break;
+        const unsigned left = i * (size.w - 23) / (frames - 1);
+        const unsigned top = i * (size.h - 17) / (frames - 1);
+        auto mark = [&] {
+            for (unsigned y = top; y < top + 17; ++y)
+                for (unsigned x = left; x < left + 23; ++x)
+                    pixels[size_t(y) * size.w + x] ^= 0x00ffffff;
+        };
+        // The full update defines the immutable reference. Only the
+        // following frames have transient differences from that reference.
+        if (reference) {
+            frame.upload = {0, id, 0, 0, 0, 0};
+        } else {
+            mark();
+            frame.upload = {id, id, left, top, left + 23, top + 17};
+        }
+        if (!renderer.showStill(frame) || !renderer.repaint())
+            break;
+        if (auto picture = renderer.picture()) {
+            if (!readback)
+                readback = gpu.texture(size, DXGI_FORMAT_B8G8R8A8_UNORM, 0, true);
+            if (!readback)
+                break;
+            gpu.context->CopyResource(readback.Get(), picture);
+            D3D11_MAPPED_SUBRESOURCE view{};
+            if (FAILED(gpu.context->Map(readback.Get(), 0, D3D11_MAP_READ, 0, &view)))
+                break;
+            bool same = view.pData && view.RowPitch >= size.w * 4;
+            for (unsigned y = 0; y < size.h && same; ++y) {
+                auto row = static_cast<const uint8_t*>(view.pData) + size_t(y) * view.RowPitch;
+                same = !memcmp(row, pixels.data() + size_t(y) * size.w, size.w * 4);
+            }
+            gpu.context->Unmap(readback.Get(), 0);
+            result.record(same);
+        } else {
+            result.cpuRGB = true;
+            result.record(renderer.cached.w == size.w && renderer.cached.h == size.h &&
+                          renderer.rgb == pixels);
+        }
+        if (!reference)
+            mark();
+    }
+    result.finish(window.value != nullptr);
+}
 using Publish = std::function<void(const Results&, bool)>;
 bool run(Publish publish) {
     MediaRuntime media;
@@ -217,20 +292,23 @@ bool run(Publish publish) {
     Device cpu, device;
     device.init();
     bool passed = true;
-    for (unsigned row : {0u, 1u, 4u}) {
+    for (unsigned row : {0u, 1u, 4u, rgbRow}) {
         unsigned codec = row >= 4 ? LD_HEVC : LD_AVC;
         for (unsigned col = 0; col < colCount && !cancelling; ++col) {
-            const auto end = row + (row ? 3 : 1);
+            const auto end = row + (row == 1 || row == 4 ? 3 : 1);
             for (auto r = row; r < end; ++r)
                 results[r][col].state = State::Checking;
             publish(results, false);
-            runClip(row ? device : cpu, codec == LD_AVC ? avc[col] : hevc[col], codec, row, col, results);
+            if (row == rgbRow)
+                runRGB(device, sizes[col], results[row][col]);
+            else
+                runClip(row ? device : cpu, codec == LD_AVC ? avc[col] : hevc[col], codec, row, col, results);
             if (device.context)
                 device.context->Flush();
             for (auto r = row; r < end; ++r) {
                 const auto cell = results[r][col];
                 if (cell.state == State::Mismatch || cell.state == State::Partial ||
-                    (!r && cell.state != State::Passed))
+                    ((r == 0 || r == rgbRow) && cell.state != State::Passed))
                     passed = false;
                 printf("row=%u col=%u matched=%u/%u status=%d\n", r, col, cell.valid, cell.tested,
                        int(cell.state));
@@ -284,7 +362,8 @@ const wchar_t* ui(const wchar_t* zh, const wchar_t* en) {
 }
 constexpr const wchar_t* englishRows[] = {
     L"H.264    Software",     L"H.264    D3D11 decode", L"H.264    GPU color", L"H.264    CPU color",
-    L"HEVC     D3D11 decode", L"HEVC     GPU color",    L"HEVC     CPU color"};
+    L"HEVC     D3D11 decode", L"HEVC     GPU color",    L"HEVC     CPU color", L"RGB       Repaint"};
+static_assert(std::size(englishRows) == rowCount);
 struct Report {
     std::mutex lock;
     Results cells;
@@ -356,7 +435,7 @@ struct Report {
             finished = done;
         }
         unsigned completed = 0, tested = 0;
-        bool issue = false, conversion = false, decode = false, partial = false;
+        bool issue = false, conversion = false, decode = false, rgb = false, partial = false;
         for (unsigned i = 0; i < rowCount; ++i)
             for (auto& c : current[i]) {
                 if (c.state == State::Pending || c.state == State::Checking)
@@ -370,31 +449,33 @@ struct Report {
                     issue = true;
                     conversion |= i == 2 || i == 5;
                     decode |= i == 1 || i == 4;
+                    rgb |= i == rgbRow;
                 }
             }
         box(dc, 0, 0, designW, designH, RGB(248, 249, 251));
         box(dc, 26, 24, 5, 27, blue, 2);
         text(dc, ui(L"离线显示检测", L"Offline display check"), 43, 16, 360, 42, 22, ink, true);
         text(dc,
-             ui(L"内置移动灰阶图  ·  每组 32 帧  ·  无需联网或共享屏幕",
-                L"32 embedded frames per test  ·  No network or desktop capture"),
+             ui(L"灰阶与原色图案  ·  每组 32 帧  ·  无需联网或共享屏幕",
+                L"32 test frames per path  ·  No network or desktop capture"),
              26, 57, 655, 24, 13, muted);
         text(dc,
              finished ? ui(L"检测完成", L"Complete")
-                      : ui(L"正在检测  ", L"Testing  ") + std::to_wstring(completed) + L" / 21",
+                      : ui(L"正在检测  ", L"Testing  ") + std::to_wstring(completed) + L" / " +
+                            std::to_wstring(total),
              445, 21, 247, 32, 14, issue ? warn : blue, true, DT_RIGHT);
         box(dc, 26, 93, 668, 3, line);
         if (completed)
-            box(dc, 26, 93, int(668 * completed / 21), 3, issue ? warn : blue);
+            box(dc, 26, 93, int(668 * completed / total), 3, issue ? warn : blue);
         box(dc, 26, 111, 668, 305, line, 12);
         box(dc, 27, 112, 666, 303, white, 11);
         text(dc, ui(L"处理环节", L"Video path"), 45, 112, 190, 37, 13, muted, true);
         for (unsigned i = 0; i < colCount; ++i)
             text(dc, columns[i], 242 + int(i) * 146, 112, 146, 37, 13, muted, true, DT_CENTER);
         for (unsigned i = 0; i < rowCount; ++i) {
-            const int y = 149 + int(i) * 38;
-            box(dc, 40, y, 641, 1, i == 4 || i == 1 ? line : RGB(240, 242, 245));
-            text(dc, ui(names[i], englishRows[i]), 45, y, 200, 38, 14, ink, i == 0);
+            const int y = 149 + int(i) * 33;
+            box(dc, 40, y, 641, 1, i == 4 || i == 1 || i == rgbRow ? line : RGB(240, 242, 245));
+            text(dc, ui(names[i], englishRows[i]), 45, y, 200, 33, 14, ink, i == 0 || i == rgbRow);
             for (unsigned j = 0; j < colCount; ++j) {
                 auto c = current[i][j];
                 COLORREF bg = white, fg = muted;
@@ -427,8 +508,10 @@ struct Report {
                 }
                 int x = 242 + int(j) * 146;
                 if (bg != white)
-                    box(dc, x + 17, y + 7, 112, 25, bg, 6);
-                text(dc, label, x, y, 146, 38, 13, fg, fg != muted, DT_CENTER);
+                    box(dc, x + 17, y + 5, 112, 24, bg, 6);
+                if (i == rgbRow && c.state == State::Passed)
+                    label = std::wstring(c.cpuRGB ? L"GDI  " : L"DXGI  ") + std::to_wstring(c.valid) + L"/32";
+                text(dc, label, x, y, 146, 33, 13, fg, fg != muted, DT_CENTER);
             }
         }
         std::wstring title, detail;
@@ -438,7 +521,10 @@ struct Report {
                         L"Only built-in test images are used. You can close the window at any time.");
         } else if (issue) {
             title = ui(L"检测到画面偏移或颜色异常", L"Pixel or color errors detected");
-            detail = conversion && !decode
+            detail = rgb ? ui(L"请记下 RGB 原色重绘异常的分辨率和帧数，转色开关不影响此项。",
+                              L"Note the RGB resolution and error count. Color conversion does not affect "
+                              L"this test.")
+                     : conversion && !decode
                          ? ui(L"可在 Luma 远程窗口的「更多」中打开「兼容显示」复测。",
                               L"Try compatibility display from the More menu in the remote window.")
                          : ui(L"请记下异常的编码格式和分辨率，便于核对实际解码方式。",
@@ -450,15 +536,15 @@ struct Report {
         } else {
             title = ui(L"已检测的 ", L"No errors in ") + std::to_wstring(tested) +
                     ui(L" 项未发现异常", L" completed tests");
-            detail = tested < 21 ? ui(L"「不可用」表示该路径未能启用，结果不包含这些项目。",
-                                      L"Unavailable paths could not be enabled and were excluded.")
-                                 : ui(L"如远控时仍出现条纹，可切换「兼容显示」并单独对比 F9 补帧。",
-                                      L"If stripes persist, compare compatibility display and F9 "
-                                      L"interpolation separately.");
+            detail = tested < total ? ui(L"「不可用」表示该路径未能启用，结果不包含这些项目。",
+                                         L"Unavailable paths could not be enabled and were excluded.")
+                                    : ui(L"如远控时仍出现条纹，可切换「兼容显示」并单独对比 F9 补帧。",
+                                         L"If stripes persist, compare compatibility display and F9 "
+                                         L"interpolation separately.");
         }
         text(dc, title, 27, 428, 664, 26, 15, issue ? warn : ink, true);
         text(dc, detail, 27, 455, 664, 22, 13, muted);
-        text(dc, L"Luma Direct    /    0.4.15", 27, 499, 310, 36, 12, muted);
+        text(dc, L"Luma Direct    /    0.4.16", 27, 499, 310, 36, 12, muted);
     }
     void button(HDC dc, bool primary, bool enabled, bool pressed, bool focus) const {
         const auto background = !enabled  ? line

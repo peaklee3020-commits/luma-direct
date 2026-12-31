@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 安全问题 · Report a security concern
+    url: https://github.com/peaklee3020-commits/luma-direct/blob/main/SECURITY.md
+    about: 请按说明私下报告，勿在公开 Issue 里附上漏洞细节或访问凭据。
+  - name: 连接、画质与权限排查 · Troubleshooting
+    url: https://github.com/peaklee3020-commits/luma-direct/blob/main/docs/TROUBLESHOOTING.md
+    about: 先按现象查阅解决方案和验证方法。

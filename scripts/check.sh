@@ -30,6 +30,7 @@ scripts/test-appkit-shortcuts.sh
 for edge in 2560 3840; do
     LUMA_BROWSER_EDGE=$edge scripts/test-desktop-switch.sh --webrtc
 done
+LUMA_TEST_DISPLAY_SLEEP=1 LUMA_BROWSER_EDGE=3840 scripts/test-desktop-switch.sh --webrtc
 scripts/test-mac-references.sh
 scripts/test-mac-transfer.sh
 scripts/test-motion.sh
@@ -63,6 +64,7 @@ if [[ -n "${WINE:-}" ]];then
     scripts/test-win-viewer-input.sh --prebuilt
     scripts/test-bridge.sh
     scripts/test-display-bridge.sh
+    scripts/test-win-display-recovery.sh
     LUMA_BROWSER_REFRESH=1 LUMA_BROWSER_ROUTE=1 LUMA_BROWSER_CONTROLS=1 LUMA_BROWSER_DETAIL=1 LUMA_BROWSER_RECOVER=1 scripts/test-browser-win.sh
     LUMA_BROWSER_PATHS=1 LUMA_BROWSER_PATHS_RETRY=1 scripts/test-browser-win.sh --run
     scripts/test-quality.sh
