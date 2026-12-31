@@ -8,7 +8,7 @@
 
 两台电脑分别下载 [Windows x64 安装包](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.16/Luma-Direct-0.4.16-Windows-x64-Setup.exe)或 [macOS 通用版](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.16/Luma-Direct-0.4.16-macOS-Universal.dmg)，按[校验步骤](INSTALL.md#先校验下载)核对 SHA-256。Windows 10 / 11 x64 安装时可以选择目录。macOS 13 及以上将应用拖到「应用程序」中运行。Windows 控制 Mac 无需额外显示驱动。
 
-Mac 版本使用本地签名，未公证。Windows 应用及安装包未做 Authenticode 签名。先确认来源和组织的安全策略。升级前请从菜单栏或托盘退出旧版。Mac 更换本地签名后可能需要重新授权。
+Mac 版本使用本地签名，未公证。Windows 应用及安装包未做 Authenticode 签名。先确认来源和组织的安全策略。0.4.17 起可从主页[检查更新](UPDATES.md)。手动覆盖安装时，从菜单栏或托盘退出旧版，不要先卸载。Mac 更换本地签名后可能需要重新授权。
 
 ## 第二步　在 Mac 开始共享
 

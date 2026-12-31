@@ -4,7 +4,7 @@
 
 **在 Windows 和 Mac 之间读代码、操作桌面、搬文件。** 两端安装同一款应用，既能共享本机，也能连接另一台电脑。临时借用浏览器或手机时，可以用共享端签发的 WebRTC 链接接入。
 
-[项目网站](https://peaklee3020-commits.github.io/luma-direct/) · [快速开始](docs/QUICKSTART.md) · [未来计划](docs/ROADMAP.md) · [English](README.en.md) · [下载 0.4.16](https://github.com/peaklee3020-commits/luma-direct/releases/tag/v0.4.16) · [使用手册](docs/GUIDE.zh-CN.md) · [构建](docs/BUILD.md) · [实测数据](docs/VERIFICATION.md) · [安全说明](SECURITY.md) · [Luma Direct NC 1.0](LICENSE)
+[项目网站](https://peaklee3020-commits.github.io/luma-direct/) · [快速开始](docs/QUICKSTART.md) · [检查更新](docs/UPDATES.md) · [未来计划](docs/ROADMAP.md) · [English](README.en.md) · [下载 0.4.16](https://github.com/peaklee3020-commits/luma-direct/releases/tag/v0.4.16) · [使用手册](docs/GUIDE.zh-CN.md) · [构建](docs/BUILD.md) · [实测数据](docs/VERIFICATION.md) · [安全说明](SECURITY.md) · [Luma Direct NC 1.0](LICENSE)
 
 **[Windows x64 安装包](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.16/Luma-Direct-0.4.16-Windows-x64-Setup.exe)**　·　**[macOS 通用版](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.16/Luma-Direct-0.4.16-macOS-Universal.dmg)**　·　[安装与校验](docs/INSTALL.md)　·　[版本记录](CHANGELOG.md)
 
@@ -31,7 +31,9 @@
 
 [SHA-256 清单](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.16/SHA256SUMS-0.4.16.txt) · [完整源码包](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.16/Luma-Direct-0.4.16-Source.tar.gz) · [安装、验签状态与可选工具](docs/INSTALL.md) · [本版变化](docs/releases/v0.4.16.md)
 
-> macOS 版采用本地签名，未经 Apple 公证。Windows 应用和安装程序未做 Authenticode 签名。请核对下载来源和校验值，遵守设备安全策略。升级前从托盘或菜单栏退出旧版。
+> macOS 版采用本地签名，未经 Apple 公证。Windows 应用和安装程序未做 Authenticode 签名。请核对下载来源和校验值，遵守设备安全策略。从 0.4.16 及更早版本迁移时，在托盘或菜单栏退出旧版后覆盖安装，不要先卸载。
+
+**0.4.17 起可在应用内升级。** 在主页、Mac 菜单栏或 Windows 托盘打开「检查更新」。默认每天检查 GitHub 稳定版，点「升级并重启」后才下载。升级会校验签名与包内容，保留原有设置和信任设备。远控会话进行中暂缓安装。Mac 首次变更签名可能需要重新确认系统权限。[第一次升级和后续使用](docs/UPDATES.md)
 
 1. 在要被控制的电脑上选好共享网卡，点「开始共享」。Mac 上首次控制需在本机授予录屏和辅助功能权限。
 2. 在另一台电脑的「设备首页」选择在线设备或输入地址，填写临时配对码，点「直连」。异地连接可先让两端加入能互通的组网。
@@ -53,7 +55,7 @@
 
 ## 清晰度和流畅度如何验证
 
-[在线拖动对比桌面文字](https://peaklee3020-commits.github.io/luma-direct/quality.html) · [阅读完整测试条件与结果](docs/VERIFICATION.md)
+[在线拖动对比桌面文字](https://peaklee3020-commits.github.io/luma-direct/quality.html) · [阅读完整测试条件与结果](docs/VERIFICATION-0.4.16.md)
 
 在合成文字桌面上，2K 和 4K 的原色增强测试各有 **180 / 180 帧**与测试源 RGB 一致。视频、照片和复杂运动可能走有损编码。档位设定的是目标，实际渲染像素、接收像素与窗口显示像素可以不同。
 
@@ -65,7 +67,7 @@
 | 4K，本机回环 | 17.99 ms | 26.51 ms | 59.94 FPS |
 | 4K，模拟 24 ms RTT / 100 Mbps，显示到 1080p | 52.03 ms | 57.53 ms | 59.77 FPS |
 
-这些数据可用于复测同一条处理链路。真实硬件、异地 VPN 和移动网络的表现受两端负载、带宽及抖动影响。[查看低带宽、浏览器与桌面恢复测试](docs/VERIFICATION.md) · [复测命令](docs/BUILD.md#验收命令)
+这些数据可用于复测同一条处理链路。真实硬件、异地 VPN 和移动网络的表现受两端负载、带宽及抖动影响。[查看低带宽、浏览器与桌面恢复测试](docs/VERIFICATION-0.4.16.md) · [复测命令](docs/BUILD.md#验收命令)
 
 ## 文档与开发
 

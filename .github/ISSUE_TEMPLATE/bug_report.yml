@@ -28,7 +28,7 @@ body:
     attributes:
       label: 控制端 → 被控端 · Devices and versions
       description: 两端系统和 Luma 版本。使用网页时请写浏览器和版本。
-      placeholder: Windows 11 x64 · Luma 0.4.16 → macOS 15 arm64 · Luma 0.4.16
+      placeholder: Windows 11 x64 · Luma 0.4.17 → macOS 15 arm64 · Luma 0.4.17
     validations:
       required: true
   - type: textarea

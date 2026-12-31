@@ -1,4 +1,4 @@
-# 构建 Luma Direct 0.4.16
+# 构建 Luma Direct 0.4.17
 
 本项目用同一个 Rust 静态库连接两套原生 UI。使用本机浏览器打开共享链接，无需捆绑浏览器或独立配对服务器。macOS 和 Windows 各自只需一个应用程序，安装包中还包含图标、许可声明和系统元数据。
 
@@ -22,11 +22,17 @@ scripts/package.sh
 
 ### 签名和分发
 
-默认脚本执行 macOS ad-hoc 签名、双架构检查和镜像校验。有开发者签名证书时，可以通过 `MAC_IDENTITY` 指定本机钥匙串里的签名身份。Apple 公证和 Windows Authenticode 签名均未包含在本次交付中。需要正式签名或公证时请按各平台要求另行办理。打包脚本根据实际依赖汇总 `THIRD_PARTY.txt`，文件首部附有应用许可。修改依赖后需复核[第三方许可和编解码条款](LICENSING.md)。详见[公开包验收步骤](RELEASING.md)。
+官方构建保持同一个应用标识与固定发布证书。普通开发者未配置签名身份时，脚本生成 ad-hoc 开发包，无法享受跨版本身份延续。签名身份不同的构建需要手动迁移。打包时会检查两个架构与镜像。有开发者签名证书时，可以通过 `MAC_IDENTITY` 指定本机钥匙串里的签名身份。Apple 公证和 Windows Authenticode 签名均未包含在本次交付中。需要正式签名或公证时请按各平台要求另行办理。打包脚本根据实际依赖汇总 `THIRD_PARTY.txt`，文件首部附有应用许可。修改依赖后需复核[第三方许可和编解码条款](LICENSING.md)。详见[公开包验收步骤](RELEASING.md)。
+
+#### 固定签名和更新验证
+
+- Rust 将 `packaging/update-key.txt` 的 Ed25519 公钥编进客户端。正常开发不需要发布私钥。软件检查只使用本仓库的正式发布。更新是否可用以 GitHub 返回的稳定版本以及整套签名附件为准。
+- Mac 打包优先使用 `MAC_IDENTITY` 指定的代码签名身份。否则，若存在本机维护者的固定证书，脚本使用 [rcodesign 0.29.0](https://github.com/indygreg/apple-platform-rs/releases/tag/apple-codesign%2F0.29.0) 离线签名，再用系统 `codesign` 验证。通过 `RCODESIGN` 指向已核对上游摘要的可执行文件。证书不写入系统信任列表。
+- 复核更新功能可运行 `scripts/test-updates.sh`，使用临时密钥和模拟安装包。安装 rcodesign 后，`scripts/test-mac-signing.sh` 会生成隔离的双版本应用、临时钥匙串和 DMG，验证身份、凭据、原位替换与回滚。Windows 用空的 Wine 测试环境执行 `scripts/test-windows-update.sh`。两者均不操作已安装的正式应用。正式发布前另见[签名流程](RELEASING.md)。
 
 ### 可选的 Windows 离线显示检测工具
 
-运行 `scripts/build-display-check.sh` 生成 [Windows x64 检测包](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.16/Luma-Direct-0.4.16-Display-Check-Windows-x64.zip)。这一步使用 Mac VideoToolbox 生成合成图案，分别编码为 H.264 和 HEVC 后嵌入 exe。Windows 的三个视频源文件沿用主程序实现，检测工具不链接 Rust 会话库。构建脚本会运行 ASan 和 UBSan 像素判定测试，检查 PE 直接导入表，并核对压缩包。主程序和安装器不会被重新构建。
+运行 `scripts/build-display-check.sh` 生成 [Windows x64 检测包](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.17/Luma-Direct-0.4.17-Display-Check-Windows-x64.zip)。这一步使用 Mac VideoToolbox 生成合成图案，分别编码为 H.264 和 HEVC 后嵌入 exe。Windows 的三个视频源文件沿用主程序实现，检测工具不链接 Rust 会话库。构建脚本会运行 ASan 和 UBSan 像素判定测试，检查 PE 直接导入表，并核对压缩包。主程序和安装器不会被重新构建。
 
 若已提供 `WINE` 并指定项目 `.tools/` 下的隔离 `WINEPREFIX`，脚本还会执行 `--verify` 和隐藏测试窗口的交互测试。测试图输出在 `target/display-check/`。命令行检查要求 H.264 软件解码和 RGB 重绘全部通过，未启用的硬件视频项目标为不可用，已启动但未完成或发现异常的项目会使检查失败。
 
@@ -207,7 +213,7 @@ LUMA_SUSTAIN_EDGE=3840 python3 tests/detail-link.py scripts/test-sustain.sh --re
 
 `--article` 每行生成不同的中文，滚动时逐行露出新内容，`--border` 添加固定纹理边框，`--lead 164` 将测试文章的滚动提前 164 个采集周期，`--mixed` 在原色和视频之间切换，`--video` 关闭原色增强。普通文字页上的 `LUMA_REQUIRE_EXACT` 要求首帧无损，光标阶段至少 90% 帧无损，且通过滚动检查。`LUMA_REQUIRE_SCROLL` 只验证滚动阶段，要求至少 90% 帧无损，且每秒平均超过 30 张无损真帧。`LUMA_REQUIRE_OPENING` 检查慢速首帧的传输进度、逐字节一致性和滚动时平均每秒至少 40 张无损真帧。窗口缩放用独立的标量 Lanczos-3 参考比较 GPU 回读结果。旧 Wine 设备测试回退。需要额外验证功能级别 10 以上的路径时，可将 `LUMA_TEST_D3D11` 指向已核验的测试用 x64 D3D11 实现。测试脚本只在隔离的临时目录载入它，应用与安装包中没有这个测试组件。
 
-采用 `--local-metrics` 启动的 Mac 仅输出受限的数值统计。原生通道中的 `detail_version` 表示协商出的原色协议版本。两端为 0.4.16 时应为 7，一端为 0.4.13 时应为 6。用 `rgb_fps` 确认实际的原色帧率，`first_percent` 记录大首帧正在传输时的百分比。新增的 `route` 值 0–5 依次表示入口 UDP、局域网、其他组网、映射公网、TCP 兜底与已知组网中继。`routes` 是已验证路径数，`switches` 是本次通道切换次数。`origin_us` 和 `selected_us` 是入口与当前路径的探测往返微秒数，零表示尚无有效样本。
+采用 `--local-metrics` 启动的 Mac 仅输出受限的数值统计。原生通道中的 `detail_version` 表示协商出的原色协议版本。两端为 0.4.17 时应为 7，一端为 0.4.13 时应为 6。用 `rgb_fps` 确认实际的原色帧率，`first_percent` 记录大首帧正在传输时的百分比。新增的 `route` 值 0–5 依次表示入口 UDP、局域网、其他组网、映射公网、TCP 兜底与已知组网中继。`routes` 是已验证路径数，`switches` 是本次通道切换次数。`origin_us` 和 `selected_us` 是入口与当前路径的探测往返微秒数，零表示尚无有效样本。
 
 ## 验收命令
 
@@ -304,7 +310,7 @@ LUMA_BROWSER_SAMPLE=1 scripts/test-browser.sh --run
 LUMA_BROWSER_SAMPLE=1 LUMA_BROWSER_BASELINE=1 scripts/test-browser.sh --run
 LUMA_BROWSER_ROUTE=1 LUMA_BROWSER_CONTROLS=1 LUMA_BROWSER_DETAIL=1 LUMA_BROWSER_RECOVER=1 scripts/test-browser-win.sh
 scripts/source-archive.sh
-(cd dist && shasum -a 256 -c SHA256SUMS-0.4.16.txt)
+(cd dist && shasum -a 256 -c SHA256SUMS-0.4.17.txt)
 ```
 
 [双路径测试](../tests/browser-paths.mjs)用 `LUMA_BROWSER_PATHS=1` 在隔离的 Chrome 环境中启用两条回环 UDP 连接，只调整临时会话的协商信息。测试不查询外部 STUN。叠加 `LUMA_BROWSER_PATHS_RETRY=1` 检查主路丢失后的重试，另一次单独叠加 `LUMA_BROWSER_PATHS_LOSS=1` 检查保留小包心跳、丢弃大视频包的情形。
@@ -335,4 +341,4 @@ scripts/source-archive.sh
 
 `LUMA_TEST_FILE_CACHE=1` 单独测试缓存回收。开启隔离的 Wine 后，Mac 和 Windows 分别作为共享端，覆盖 UDP 和 TCP。先将同一批次粘贴到两个测试目录，确认当前剪贴板可以复用，再把剪贴板换成文字。测试按正式计时等待回收，并重新核对两处目标的目录和文件内容。另加 `LUMA_TEST_BULK_FILES=1` 时最大文件改为 65 MiB 加 173 字节，以验证大文件的保护期。每个方向需等待约六分钟，另计文件传输时间。
 
-`scripts/test-quality.sh` 需要隔离的 Wine 环境，分别用 1080p、2K 和 4K 渲染、传输、解码，核对 GDI 像素并生成可离线查看的[画质对照页](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.16/Luma-Direct-0.4.16-Quality.html)。同一档内固定码率上限，开启和关闭原色增强各测 180 帧。逻辑布局固定为 1920 × 1080 点，2K 样片用 vImage 把双倍像素的源画面缩至 2560 × 1440。`scripts/test-sustain.sh` 使用同一布局，在滚动中插入短丢包和两次 4.32 秒中断。`node tests/quality-page.mjs --preview` 在网络关闭的临时浏览器中核对各档位、原图、滑块、同字号像素差异和页面宽度，输出测试截图到 `target/quality-report`。`scripts/source-archive.sh` 检查归档内容并生成校验文件。请保留 `Cargo.lock`、前端资源和 NSIS 的附加脚本文件。
+`scripts/test-quality.sh` 需要隔离的 Wine 环境，分别用 1080p、2K 和 4K 渲染、传输、解码，核对 GDI 像素并生成可离线查看的[画质对照页](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.17/Luma-Direct-0.4.17-Quality.html)。同一档内固定码率上限，开启和关闭原色增强各测 180 帧。逻辑布局固定为 1920 × 1080 点，2K 样片用 vImage 把双倍像素的源画面缩至 2560 × 1440。`scripts/test-sustain.sh` 使用同一布局，在滚动中插入短丢包和两次 4.32 秒中断。`node tests/quality-page.mjs --preview` 在网络关闭的临时浏览器中核对各档位、原图、滑块、同字号像素差异和页面宽度，输出测试截图到 `target/quality-report`。`scripts/source-archive.sh` 检查归档内容并生成校验文件。请保留 `Cargo.lock`、前端资源和 NSIS 的附加脚本文件。

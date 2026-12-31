@@ -1,6 +1,6 @@
 # Luma Direct 文档
 
-[项目网站](https://peaklee3020-commits.github.io/luma-direct/) · [快速开始](QUICKSTART.md) · [未来计划](ROADMAP.md) · [中文主页](../README.md) · [English quick start](../README.en.md) · [0.4.16 发行记录](releases/v0.4.16.md) · [GitHub 下载](https://github.com/peaklee3020-commits/luma-direct/releases/tag/v0.4.16)
+[项目网站](https://peaklee3020-commits.github.io/luma-direct/) · [快速开始](QUICKSTART.md) · [应用内升级](UPDATES.md) · [未来计划](ROADMAP.md) · [中文主页](../README.md) · [English quick start](../README.en.md) · [0.4.16 发行记录](releases/v0.4.16.md) · [GitHub 下载](https://github.com/peaklee3020-commits/luma-direct/releases/tag/v0.4.16)
 
 ## 我想使用 Luma Direct
 

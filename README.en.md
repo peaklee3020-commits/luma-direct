@@ -28,7 +28,7 @@
 | macOS 13 or newer on Apple Silicon or Intel | [Universal DMG](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.16/Luma-Direct-0.4.16-macOS-Universal.dmg) |
 | Source and integrity | [Full source](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.16/Luma-Direct-0.4.16-Source.tar.gz) · [SHA-256 manifest](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.16/SHA256SUMS-0.4.16.txt) |
 
-The macOS app is ad-hoc signed and has not been notarized by Apple. The Windows app and installers lack Authenticode signatures. Verify the source and checksum and follow your device policy. Use `shasum -a 256 <file>` on macOS or `Get-FileHash -Algorithm SHA256 <file>` in PowerShell. Compare the result with the entry for that exact filename.
+Since 0.4.17, macOS builds use a consistent local signing identity. The app has not been notarized by Apple. The Windows app and installers lack Authenticode signatures. Verify the source and checksum and follow your device policy. Use `shasum -a 256 <file>` on macOS or `Get-FileHash -Algorithm SHA256 <file>` in PowerShell. Compare the result with the entry for that exact filename.
 
 1. Install the application on the host. On macOS drag it into Applications, launch it from there and grant Screen Recording and Accessibility for remote control. On Windows select a dedicated installation directory. The optional Windows display driver is only relevant when sharing a Windows desktop that lacks the requested display mode.
 2. Select a sharing interface and click **开始共享** (Start sharing). The app UI is primarily Chinese. For an off-site connection, join a mutually reachable LAN or VPN first. An online indication is based on responses from the sharing service.
@@ -46,9 +46,15 @@ In a control session, slide one finger to move the pointer, tap to left-click, d
 
 The default ingress preference is NetBird, then Tailscale, then LAN. Native sharing uses UDP and TCP 49327. Discovery uses UDP 49328. Browser access uses HTTPS 49329 and WebRTC over UDP 49330–49337. See the [complete port table](docs/GUIDE.zh-CN.md#端口和发现). Direct path checks can use Cloudflare STUN for public address mapping. It sees the source IP and port. A VPN relay may still carry traffic if direct connectivity fails. Luma does not add a third-party TURN service. WebRTC requires UDP. NAT, policy and browser privacy restrictions can prevent a direct path.
 
+## Client updates
+
+Version 0.4.17 introduces daily checks for stable GitHub releases. Open **检查更新** on the dashboard, in the macOS menu bar or from the Windows tray. Turn off the daily check here if you prefer manual checks. Checking sends no desktop content or credentials. Select **升级并重启** to download the matching package and restart. The client verifies the release signature and package digest. Active sessions defer installation. Your settings and trusted devices stay in the existing user profile.
+
+For 0.4.16 and older, quit the app from the tray or menu bar and install over the existing copy once. Keep the same account and path. Do not uninstall first. On macOS, changing from an ad-hoc signature may require one more local grant for Keychain, screen recording and accessibility. See the [upgrade guide](docs/UPDATES.md).
+
 ## Performance evidence
 
-The [test report](docs/VERIFICATION.md) documents the environment, measurements and limitations. An offline [image comparison](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.16/Luma-Direct-0.4.16-Quality.html) lets you compare synthetic text rendered through the Windows pipeline with and without enhancement. At 1440p and 4K, the enhanced path reproduced all 180 RGB frames of that specific fixture exactly.
+The [0.4.16 performance report](docs/VERIFICATION-0.4.16.md) documents the environment, measurements and limitations. An offline [image comparison](https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.16/Luma-Direct-0.4.16-Quality.html) lets you compare synthetic text rendered through the Windows pipeline with and without enhancement. At 1440p and 4K, the enhanced path reproduced all 180 RGB frames of that specific fixture exactly.
 
 With a synthetic 4K host on macOS, a Windows receiver running under Wine, 24 ms simulated RTT, 100 Mbps and a 1080p viewport, 32 clicks had a median response of **52.03 ms** and p90 of **57.53 ms**. Timing ends at submission for display and excludes panel scanout. The result is specific to the fixture. Real systems depend on hardware, network conditions and workload.
 
