@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>常见问题与排错 · Luma Direct</title>
+<link rel="canonical" href="https://peaklee3020-commits.github.io/luma-direct/troubleshooting.html">
+<meta name="theme-color" content="#f8fbfa"><meta name="referrer" content="no-referrer">
+<meta name="description" content="看得到设备却连不上 核对被控端是「等待连接」，当前没有其他来访。一次只能接收一个原生或网页会话。本机同时可以主动控制其他设备。 对照共享面板的网卡与地址。选择自动时会优先使用 NetBird，然后是 Tailscale 和局域网。指定某张 VPN 网">
+<meta property="og:title" content="常见问题与排错 · Luma Direct"><meta property="og:type" content="website">
+<meta property="og:image" content="https://peaklee3020-commits.github.io/luma-direct/media/v416/mac-sharing.png"><meta property="og:description" content="看得到设备却连不上 核对被控端是「等待连接」，当前没有其他来访。一次只能接收一个原生或网页会话。本机同时可以主动控制其他设备。 对照共享面板的网卡与地址。选择自动时会优先使用 NetBird，然后是 Tailscale 和局域网。指定某张 VPN 网">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="stylesheet" href="style.css"><script defer src="main.js"></script>
+</head><body class="doc">
+<a class="skip" href="#main">跳到正文</a>
+    <header class="top"><div class="wrap topbar">
+      <a class="brand" href="./"><img src="logo.png" alt="" width="35" height="35">Luma Direct</a>
+      <nav id="nav" aria-label="主导航">
+        <a href="index.html#features">产品优势</a>
+        <a href="index.html#start">快速开始</a>
+        <a href="docs.html">文档中心</a>
+        <a href="roadmap.html">未来计划</a>
+        <a class="mobileonly" href="english.html">English</a>
+      </nav>
+      <div class="actions">
+        <button class="find js" aria-label="搜索文档" aria-controls="finder" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0zm-2 5 6 6"/></svg><span>搜索文档</span><kbd>⌘ K</kbd></button>
+        <a class="repo" href="https://github.com/peaklee3020-commits/luma-direct" aria-label="GitHub 仓库"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a11.2 11.2 0 0 0-3.6 21.8c.6.1.8-.3.8-.6v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.4-1.3-1.7-1.3-1.7-1.1-.8.1-.8.1-.8 1.2.1 1.9 1.3 1.9 1.3 1 1.9 2.8 1.3 3.3 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.1v3.1c0 .3.2.7.8.6A11.2 11.2 0 0 0 12 1Z"/></svg><span>GitHub</span></a>
+        <button class="hamburger js" aria-controls="nav" aria-label="导航菜单" aria-expanded="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      </div>
+    </div></header>
+<main id="main" class="reading wrap">
+      <details class="side-mobile"><summary>文档导航 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><nav class="side" aria-label="文档导航"><strong>使用 Luma</strong><a href="docs.html">文档中心</a><a href="quickstart.html">快速开始</a><a href="install.html">下载与安装</a><a href="guide.html">使用手册</a><a href="troubleshooting.html" aria-current="page">常见问题与排错</a><a href="security.html">安全与隐私</a><a href="english.html">English guide</a><strong>性能与开发</strong><a href="verification.html">性能验证</a><a href="display-check.html">Windows 显示检测</a><a href="build.html">源码构建</a><a href="contributing.html">参与贡献</a><a href="releasing.html">打包与发布</a><a href="site.html">搭建文档网站</a><strong>关于项目</strong><a href="release.html">新版 v0.4.16</a><a href="changelog.html">版本记录</a><a href="roadmap.html">未来计划</a><a href="licensing.html">许可与分发</a><a href="license.html">许可全文</a></nav></details>
+      <nav class="side" aria-label="文档导航"><strong>使用 Luma</strong><a href="docs.html">文档中心</a><a href="quickstart.html">快速开始</a><a href="install.html">下载与安装</a><a href="guide.html">使用手册</a><a href="troubleshooting.html" aria-current="page">常见问题与排错</a><a href="security.html">安全与隐私</a><a href="english.html">English guide</a><strong>性能与开发</strong><a href="verification.html">性能验证</a><a href="display-check.html">Windows 显示检测</a><a href="build.html">源码构建</a><a href="contributing.html">参与贡献</a><a href="releasing.html">打包与发布</a><a href="site.html">搭建文档网站</a><strong>关于项目</strong><a href="release.html">新版 v0.4.16</a><a href="changelog.html">版本记录</a><a href="roadmap.html">未来计划</a><a href="licensing.html">许可与分发</a><a href="license.html">许可全文</a></nav>
+      <div class="paper"><div class="crumb"><a href="docs.html">文档</a><span>/</span>常见问题与排错</div>
+        <article class="prose"><h1 id="从现象开始排查">从现象开始排查</h1>
+<p><a href="docs.html">文档索引</a> · <a href="guide.html">使用手册</a> · <a href="install.html">安装及升级</a> · <a href="security.html">隐私</a></p>
+<h2 id="看得到设备却连不上">看得到设备却连不上</h2>
+<ol>
+<li>核对被控端是「等待连接」，当前没有其他来访。一次只能接收一个原生或网页会话。本机同时可以主动控制其他设备。</li>
+<li>对照共享面板的网卡与地址。选择自动时会优先使用 NetBird，然后是 Tailscale 和局域网。指定某张 VPN 网卡后，请先等该网卡就绪。</li>
+<li>设备目录只说明已知这台机器。「在线」需要共享服务的有效应答。广播不可用时输入共享端显示的可达地址。若通过错误的 IP 发起首次连接，后续选路还无法开始。</li>
+<li>核对双方的网络访问规则，按<a href="guide.html#%E7%AB%AF%E5%8F%A3%E5%92%8C%E5%8F%91%E7%8E%B0">端口表</a>只允许所需入口。检查是否开启了访客网络隔离或限制了允许的来源。</li>
+<li>临时码过期后使用当前显示的码。更改固定密码后，原来保存的设备凭据可能已撤销。无人值守的开关与本次连接使用的验证方式是两个独立条件。</li>
+</ol>
+<h2 id="为什么还在走-vpn">为什么还在走 VPN</h2>
+<p>首次访问使用能到达对端的地址。自动模式在身份验证后开始探测可用路径。公网映射查询成功也可能被地址转换、路由表、企业策略或浏览器的网卡限制挡住。先核对<strong>控制端</strong>选择的是「自动 · UDP 优先」。可以在 Windows「更多 → 连接性能」或网页顶部性能读数里对照入口、当前线路和往返延迟。</p>
+<p>只有一个可用地址时，继续用原路径属于预期行为。若使用「仅 UDP 直连」，失去可用 UDP 路径后可能直接中断。必须限定 VPN 时请查看<a href="security.html#%E9%80%89%E6%8B%A9%E8%AE%BF%E9%97%AE%E8%8C%83%E5%9B%B4">安全说明</a>。不要把全部端口映射到公网来排查。</p>
+<h2 id="网页打不开或能看不能点">网页打不开或能看不能点</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>下一步</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>地址打不开、连接关闭、HTTP 502</td>
+<td>检查共享已开启、至少一条链接启用，访问的 IP 与面板一致。先在同一网络测试不带密钥的 HTTPS 首页，核对代理和组网规则</td>
+</tr>
+<tr>
+<td>浏览器提示证书风险</td>
+<td>请在可信渠道核对共享端展示的证书指纹。无法核对或设备策略禁止时使用原生客户端</td>
+</tr>
+<tr>
+<td>进入画质选择前收到 HTTP 400</td>
+<td>升级共享端，关闭旧标签，用最新 Chrome 或 Safari 重新打开原始完整链接。若只刷新已经隐藏密钥的 URL，可能需要重新验证</td>
+</tr>
+<tr>
+<td>画质能选，连接后无画面</td>
+<td>检查当前来访、录屏授权、H.264 解码和 WebRTC 的 UDP 可达性。仅允许 TCP 的网络请用原生客户端</td>
+</tr>
+<tr>
+<td>指针能移动，点击无效</td>
+<td>确认链接允许控制、共享端未限制为仅查看，Mac 辅助功能授权与正在运行的版本一致。若只有 Luma 主页无法操作，更新被控端到 0.4.15 或更高版本，测试正常页签。敏感设置受本机权限限制</td>
+</tr>
+<tr>
+<td>手机点的位置不对</td>
+<td>单指滑动相对移动指针。单击在指针位置按左键，双击按右键。双指同向滑动滚轮，捏合缩放。详情见<a href="guide.html#%E5%9C%A8%E6%B5%8F%E8%A7%88%E5%99%A8%E9%87%8C%E6%93%8D%E4%BD%9C%E6%A1%8C%E9%9D%A2">手势说明</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="guide.html#%E7%BD%91%E9%A1%B5%E6%89%93%E4%B8%8D%E5%BC%80%E6%97%B6%E5%85%88%E5%AE%9A%E4%BD%8D%E5%A4%B1%E8%B4%A5%E7%9A%84%E6%AD%A5%E9%AA%A4">网页分步诊断</a>含不使用访问密钥的单地址检查。</p>
+<h2 id="锁屏熄屏后窗口一闪就没了">锁屏、熄屏后窗口一闪就没了</h2>
+<p>先核对两端版本。在 Windows 托盘或 Mac 菜单栏里退出旧版后再安装，关窗口只会把程序收起。</p>
+<ol>
+<li>被控 Mac 升级到 0.4.16 后，确认录屏和辅助功能已授权、共享已恢复。锁屏和显示器待机分开处理。用户已登录时，可以在系统允许的范围内保持连接。</li>
+<li>Windows 0.4.16 在接收第一张画面前发生错误时，会恢复因本次连接自动收起的主页，保留原因。自己收进托盘的窗口可从托盘再次打开。</li>
+<li>看见「正在等待」时保持连接。等待图和真实桌面分辨率可以不同。操作系统恢复可用画面后，应用会重新开始采集。请在桌面恢复后再点按。</li>
+<li>Windows 安全桌面、撤销录屏权限、整机睡眠和系统未登录各有不同的处理方法。见<a href="guide.html#%E9%94%81%E5%B1%8F%E7%86%84%E5%B1%8F%E5%92%8C%E6%97%A0%E6%98%BE%E7%A4%BA%E5%99%A8">显示状态对照表</a>。</li>
+</ol>
+<h2 id="标着-4k细字仍然模糊">标着 4K，细字仍然模糊</h2>
+<p>打开「连接性能」，按顺序比较三个尺寸。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>观察项</th>
+<th>判断方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>共享屏幕的渲染尺寸</td>
+<td>原主屏是否支持目标模式。macOS 会尝试保留字号的高密度渲染。Windows 作为被控端时可能需要选装显示驱动</td>
+</tr>
+<tr>
+<td>实际接收像素</td>
+<td>2K 的目标是 2560 × 1440，4K 为 3840 × 2160。不同宽高比按比例适配。档位上限无法保证每一屏都有对应像素</td>
+</tr>
+<tr>
+<td>当前显示区域</td>
+<td>3840 × 2160 缩到 1920 × 1080 时，每个轴只剩一半显示像素。按 F11 全屏，再按 F6 比较 1:1 与适应窗口</td>
+</tr>
+</tbody>
+</table></div>
+<p>原生控制端可选择「桌面原色增强」。频繁大范围运动仍可能使用视频编码。用<a href="https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.16/Luma-Direct-0.4.16-Quality.html">离线样片</a>检查同一组测试图在不同缩放下的差异。</p>
+<h2 id="画面卡顿变色或停止刷新">画面卡顿、变色或停止刷新</h2>
+<ul>
+<li>保持远程画面在前台，连续滚动 20 秒。静止时变化帧很少，最小化时可能继续解码且显示帧率为 0。</li>
+<li>比较采集、发送、接收、解码、显示以及补帧计数。采集已经偏低时先看共享端负载。收帧正常、显示偏低时核对解码方式、显卡占用和可视区域。</li>
+<li>区分网络往返与本机处理。应用往返会受排队影响，「收帧至提交」只覆盖接收端。切换到其他网络后重新观察，不要把两项简单相加作为操作延迟。</li>
+<li>发生彩条时先记下控制端版本、线路、编码、实际接收尺寸和当时是否刚恢复窗口。只升级共享端无法更新 Windows 的重绘代码。请从托盘彻底退出旧版，再启动新版。</li>
+<li>底栏是定期采样，可能遗漏两次采样之间的短暂格式切换。在相同线路、相同画质和场景下先单独按 F9 比较补帧，再恢复原设置，比较 Windows 的兼容显示。若中间发生重连，请核对传输协议和编码是否改变。使用<a href="display-check.html">离线检测工具</a>时，请分别查看「RGB 原色重绘」、解码和转色结果。</li>
+<li>有恢复提示时暂停输入，等真实画面恢复再操作。原生端对有效会话短时重连，网页会有限次重试。主动断开不会自动恢复。过期点击和未完成的文件传输需要重新发起。</li>
+</ul>
+<h2 id="复制剪切或输入法不工作">复制、剪切或输入法不工作</h2>
+<ul>
+<li><strong>只在远端内部复制</strong>　关闭 F8 原始按键模式，让远程窗口获得焦点，检查快捷键映射。Windows Ctrl+空格对应 Mac 的 ⌘+空格。F7 用于切换远端输入法。</li>
+<li><strong>从一台电脑复制到另一台</strong>　两个原生端都开启「双向剪贴板」。传文件还要两端开启「文件和文件夹」，保存并重新连接。已经连接后再复制新内容。网页及仅查看模式没有跨设备文件同步。</li>
+<li><strong>文件粘贴</strong>　来源窗口完成复制，等目标侧文件就绪，再在访达或资源管理器粘贴。切走焦点或传输太久时，提前按下的粘贴可能取消。请先核对传输状态。</li>
+<li><strong>仍看到多余文件夹</strong>　检查接收端版本。0.4.15 将收件缓存移到应用数据目录，旧版下载目录和剪切备份保持原样。当前剪贴板指向的缓存支持重复粘贴。切换剪贴板后留有保护期，修改过的内容会保留。</li>
+<li><strong>剪切后原件仍在</strong>　只有确认目标整批移动成功，来源通过复核后才会移入剪切备份。跨卷、超时和中断等情况下请先核对两端内容。<a href="guide.html#%E7%9B%B4%E6%8E%A5%E7%B2%98%E8%B4%B4%E6%96%87%E4%BB%B6%E5%92%8C%E6%96%87%E4%BB%B6%E5%A4%B9">查看操作表及保留规则</a>。</li>
+</ul>
+<h2 id="提交可复现的反馈">提交可复现的反馈</h2>
+<p>请按<a href="contributing.html">贡献指南</a>提供版本、控制方向、网络类型、是否前台、实际接收与显示尺寸、关键读数和可复现步骤。请勿公开访问链接、地址、密码、文件名、剪贴板内容或包含个人桌面的截图。</p>
+</article><a class="source" href="https://github.com/peaklee3020-commits/luma-direct/blob/v0.4.16/docs/TROUBLESHOOTING.md"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a11.2 11.2 0 0 0-3.6 21.8c.6.1.8-.3.8-.6v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.4-1.3-1.7-1.3-1.7-1.1-.8.1-.8.1-.8 1.2.1 1.9 1.3 1.9 1.3 1 1.9 2.8 1.3 3.3 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.1v3.1c0 .3.2.7.8.6A11.2 11.2 0 0 0 12 1Z"/></svg> 在 GitHub 查看源文件 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+        <nav class="turn" aria-label="上一篇与下一篇"><a class="back" href="guide.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg> 使用手册</a><a class="arrow" href="security.html">安全与隐私 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></nav>
+      </div>
+      <aside class="outline"><b>本页目录</b><a href="#看得到设备却连不上">看得到设备却连不上</a><a href="#为什么还在走-vpn">为什么还在走 VPN</a><a href="#网页打不开或能看不能点">网页打不开或能看不能点</a><a href="#锁屏熄屏后窗口一闪就没了">锁屏、熄屏后窗口一闪就没了</a><a href="#标着-4k细字仍然模糊">标着 4K，细字仍然模糊</a><a href="#画面卡顿变色或停止刷新">画面卡顿、变色或停止刷新</a><a href="#复制剪切或输入法不工作">复制、剪切或输入法不工作</a><a href="#提交可复现的反馈">提交可复现的反馈</a></aside>
+    </main>
+<footer class="bottom"><div class="wrap">
+  <div class="footlinks">
+    <a class="brand" href="./"><img src="logo.png" alt="" width="30" height="30">Luma Direct</a>
+    <a href="https://github.com/peaklee3020-commits/luma-direct/releases/latest">下载 v0.4.16</a><a href="docs.html">文档</a>
+    <a href="security.html">安全</a><a href="licensing.html">许可与分发</a><a href="english.html">English</a>
+    <a href="https://github.com/peaklee3020-commits/luma-direct">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+  </div>
+  <div class="disclosure"><span>© 2026 peaklee3020-commits · <a href="license.html">Luma Direct No Capture License 1.0</a></span>
+    <span>源码公开 · 非 OSI 开源 · <a href="licensing.html#特别声明">Claude 与 Anthropic 相关限制</a></span></div>
+</div></footer>
+<dialog id="finder" aria-label="搜索文档">
+  <form method="dialog"><label><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0zm-2 5 6 6"/></svg><input type="search" placeholder="搜索文档，如 4K、剪贴板、无人值守" aria-label="输入关键词" autocomplete="off" autofocus></label>
+    <button type="submit" aria-label="关闭搜索"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M5 19 19 5"/></svg></button></form>
+  <div id="hits" aria-live="polite"></div>
+</dialog>
+</body></html>

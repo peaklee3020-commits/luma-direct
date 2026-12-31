@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://peaklee3020-commits.github.io/luma-direct/sitemap.xml

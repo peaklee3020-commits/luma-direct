@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>自动换线实测 · Luma Direct 0.4.14</title>
+<style>
+:root{font:15px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#142c28;background:#f5f7f5;--fg:#142c28;--muted:#51635f;--line:#d8e1dd;--lan:#007564;--other:#4766af;--tcp:#925414;--light:#e3f4ec;--dark:#104539;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body{max-width:1048px;margin:auto;padding:0 28px 40px}header,.brand,.row,.legend,.foot,.ticks{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:19px 0;border-bottom:1px solid var(--line);color:var(--muted);font-size:13px}.brand{font-weight:730;color:var(--fg);font-size:16px;letter-spacing:-.015em}.brand svg{background:#10332d;border-radius:8px}
+h1{font-size:clamp(25px,4vw,38px);letter-spacing:-.025em;line-height:1.3;margin:25px 0 7px}
+p,h2,h3{margin:0}p,.foot{color:var(--muted)}h2{font-size:17px;letter-spacing:-.01em}h3{font-size:15px}a{color:var(--lan)}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:22px 26px;margin:21px 0 0}
+.legend{gap:19px;color:var(--muted);font-size:13px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.lan{background:var(--lan)}.other{background:var(--other)}.tcp{background:var(--tcp)}
+.ticks{margin-top:21px;color:var(--muted);font-size:12px}
+#plot{position:relative;cursor:crosshair;touch-action:pan-y;padding-top:1px;margin-bottom:2px}
+.label{display:flex;align-items:center;justify-content:space-between;margin:11px 0 4px;font-size:13px;gap:5px}
+.label b,.label output{z-index:1;background:#fff;position:relative;box-shadow:0 0 0 3px #fff}.label output{font-weight:650}
+.track{position:relative;display:flex;height:27px;overflow:hidden;border-radius:6px}
+.track i{height:100%;display:block;border-right:1px solid #fff}
+.track i:last-child{border:0}#cursor{position:absolute;width:2px;background:#112b25;height:100%;top:0;box-shadow:0 0 0 1px white;pointer-events:none}
+#cursor:after{content:"";position:absolute;width:9px;height:9px;left:-3.5px;bottom:-2px;border-radius:50%;background:#102b25;border:2px solid white;box-sizing:border-box}
+input{accent-color:var(--lan);width:100%;margin:0 0 4px;height:30px;cursor:ew-resize}button,input{font:inherit}button{cursor:pointer;color:var(--muted);background:none;border:1px solid var(--line);border-radius:8px;padding:7px 12px;line-height:1.35;font-size:13px;font-weight:590}button:hover{background:#ecf6f1}button[aria-pressed=true]{background:var(--dark);border-color:var(--dark);color:white}:focus-visible{outline:3px solid #3a7eeb;outline-offset:2px}
+#readout{display:flex;align-items:center;gap:16px;background:#f0f6f3;border-radius:10px;padding:12px 16px;min-height:56px}
+#second{font-weight:740;white-space:nowrap;color:var(--dark);font-size:19px}
+#hint{color:#324942;font-size:14px}#steps{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:15px}
+.results{margin-top:24px}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:14px;margin:9px 0 12px}
+td,th{border-bottom:1px solid var(--line);padding:11px 4px}th{font-size:13px;font-weight:550;color:var(--muted)}td:first-child,th:first-child{text-align:left;padding-left:0}
+tr[data-new] td{color:var(--lan);font-weight:700}small{font-size:12px;font-weight:500;color:var(--muted)}#caption{font-size:13px;margin-bottom:20px}
+.notes{padding-top:17px;margin-top:18px;border-top:1px solid var(--line);font-size:13px}summary{cursor:pointer;font-size:14px;font-weight:670}.notes p{margin-top:8px}.foot{font-size:13px;padding-top:24px;flex-wrap:wrap}
+@media(max-width:690px){body{padding:0 14px 30px}header{font-size:12px;padding:14px 0}.brand{font-size:15px}h1{margin-top:19px}.panel{padding:15px 15px 18px}.row{align-items:flex-start;flex-direction:column;gap:6px}.legend{gap:14px}.legend,.label,#hint,p{font-size:13px}.ticks{margin-top:12px}#readout{align-items:flex-start;flex-direction:column;gap:2px;padding:9px 12px}#second{font-size:16px}#steps{gap:6px}button{padding:7px 10px}.track{height:24px}th,td{font-size:12px;padding:10px 1px}table{table-layout:fixed}td:first-child,th:first-child{width:32%}small{display:block}#caption{font-size:12px}}
+@media(max-width:370px){.legend{gap:7px}.legend,.label,th,td{font-size:11px}.panel{padding-inline:11px}.dot{width:8px;height:8px;margin-right:4px}button{font-size:12px}}
+@media print{body{background:white;padding:0}#steps,input,.foot{display:none}.track,.dot{print-color-adjust:exact;-webkit-print-color-adjust:exact}.panel{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><span class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M7 13h16l-4-4m4 8H7l4 4" fill="none" stroke="#8cf5d2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"/></svg>Luma Direct</span><span>连接性能　/　0.4.14</span></header>
+<h1>断网后，画面走哪条路？</h1>
+<p>同一套 103 秒模拟断网测试。第 52 秒恢复局域网，观察 TCP 何时交还给 UDP。</p>
+<section class="panel" aria-labelledby="heading">
+<div class="row"><h2 id="heading">双方确认的线路</h2><div class="legend"><span><i class="dot lan"></i>局域网 UDP</span><span><i class="dot other"></i>其他 UDP</span><span><i class="dot tcp"></i>备用 TCP</span></div></div>
+<div class="ticks" aria-hidden="true"><span>0 秒</span><span>26</span><span>52</span><span>77</span><span>103 秒</span></div>
+<div id="plot"></div>
+<input id="seek" type="range" aria-label="查看指定时刻的线路" min="0" max="103" step="0.1" value="53">
+<div id="readout"><output id="second" for="seek"></output><span id="hint"></span></div>
+<div id="steps" aria-label="跳到测试事件"></div>
+<noscript>请在启用 JavaScript 的浏览器中打开本地文件。此页面离线运行。</noscript>
+</section>
+<section class="results">
+<h2>局域网恢复后，多久切回直连？</h2>
+<table><thead><tr><th>测试轮次</th><th>切回用时</th><th>完成往返</th><th>往返 P95</th><th>最慢一次</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="caption">每次往返发送 16 KiB 模拟数据，收到匹配序号后再发下一组。三个测试都在同一会话中完成各自的全部收发。P95 表示 95% 的往返耗时不超过该值。</p>
+</section>
+<details class="notes" open><summary>测试条件与限制</summary>
+<p>使用 Mac 上的两端 Rust 传输程序，运行真实的 QUIC、双向探测和备用 TCP。通过本机回环模拟局域网和有延迟的 UDP 入口。第一、二轮各给入口加单向 9 毫秒延迟，第三轮改为 48 毫秒。这里的“调整前”指 0.4.14 开发期间此前的重试间隔。</p>
+<p>从双方准备好后开始计时。图中标的是双方首次都报告新线路的采样点，采样间隔至少 35 毫秒，网络阻塞会延后采样。第 66 秒恢复其他 UDP，第 72 至 74 秒再次短暂切断局域网。稳定线路间有 4 秒的切换保护。此页仅展示传输层，无法代表实际视频帧率、端到端操作延迟或公网打洞成功率。</p>
+</details>
+<footer class="foot"><span>本机回环测试 · 不连接网络</span><a href="4K-Scale-0.4.14.html">查看 4K 窗口缩放对比 →</a></footer>
+<script>
+const trials=[{"points":[[0,1,0],[26271,0,714],[38386,4,1036],[61267,1,1665],[72253,0,1960],[83843,1,2276]],"total":2802,"med":1383,"p95":29611,"peak":363461},{"points":[[0,1,0],[26278,0,715],[38206,4,1034],[52386,1,1423],[72272,0,1960],[76439,1,2074]],"total":2802,"med":722,"p95":33460,"peak":262758},{"points":[[0,1,0],[26415,0,714],[38973,4,813],[52827,1,1193],[72440,0,1721],[76411,1,1755]],"total":2484,"med":735,"p95":99669,"peak":966415}];
+const $=id=>document.getElementById(id);
+const titles=['调整前','新版','新版 · 慢速入口'];
+const tags=['调整前 · 约 21 ms 入口','新版 · 约 21 ms 入口','新版 · 约 100 ms 入口'];
+const names={1:'局域网 UDP',0:'其他 UDP',4:'备用 TCP'}, colors={1:'lan',0:'other',4:'tcp'};
+const fmt=t=>(Math.round(t/10)/100).toFixed(2);
+const events=[
+  [0,'开始','从模拟组网入口完成认证后，三轮都选了更快的局域网 UDP。'],
+  [26,'局域网中断','局域网断开，继续使用可达的另一条 UDP。'],
+  [38,'全部 UDP 中断','两条 UDP 都不可用，备用 TCP 接手。线路切换时仍可能短暂停顿。'],
+  [52,'局域网恢复','第 52 秒重新放通局域网 UDP。新版在使用 TCP 时加快了打洞重试。'],
+  [66,'其他 UDP 恢复','其他 UDP 恢复了，局域网仍然更快。'],
+  [72,'局域网再断','局域网再次断开，另一条 UDP 仍能使用。'],
+  [74,'局域网再恢复','第 74 秒局域网恢复。当前仍有 UDP 可用，过了切换保护期再选回局域网。']
+];
+const plot=$('plot'), seek=$('seek');
+for (const [i,c] of trials.entries()){
+  const label=document.createElement('div');label.className='label';label.innerHTML='<b>'+tags[i]+'</b><output id="path'+i+'"></output>';plot.append(label);
+  const bar=document.createElement('div');bar.className='track';bar.setAttribute('aria-hidden','true');
+  c.points.forEach(([at,k],j)=>{let end=c.points[j+1]?.[0]??103000;let seg=document.createElement('i');seg.className=colors[k];seg.style.width=(end-at)/1030+'%';seg.title=names[k]+'　'+fmt(at)+'–'+fmt(end)+' 秒';bar.append(seg)});plot.append(bar);
+  const tr=document.createElement('tr');if(i===1)tr.dataset.new='';
+  [titles[i],((c.points[3][0]-52000)/1000).toFixed(2)+' s',c.total.toLocaleString('zh-CN'),fmt(c.p95)+' ms',fmt(c.peak)+' ms'].forEach(txt=>{const td=document.createElement('td');td.textContent=txt;tr.append(td)});$('rows').append(tr);
+}
+const cur=document.createElement('div');cur.id='cursor';plot.append(cur);
+for(const [at,title] of events){
+ const btn=document.createElement('button');btn.textContent=title;btn.title='跳至第 '+(at+1)+' 秒';btn.onclick=()=>jump(at+1);$('steps').append(btn);
+}
+function jump(t){
+ seek.value=Math.max(0,Math.min(103,t));show();
+}
+function show(){
+ const t=+seek.value;cur.style.left='calc('+t/103*100+'% - 1px)';$('second').value=t.toFixed(1)+' 秒';
+ const e=events.findLastIndex(a=>a[0]<=t);$('hint').textContent=events[e][2];
+ Array.from($('steps').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===e)));
+ let routes=trials.map((c,i)=>{const [,k]=c.points.findLast(p=>p[0]<=t*1000);const out=$('path'+i);out.value=names[k];out.style.color='var(--'+colors[k]+')';return names[k]});
+ seek.setAttribute('aria-valuetext',t.toFixed(1)+' 秒，'+routes.join('，'));
+}
+seek.oninput=show;
+function move(e){let rect=plot.getBoundingClientRect();jump((e.clientX-rect.left)*103/rect.width)}
+plot.onpointerdown=e=>{if(e.isPrimary){plot.setPointerCapture(e.pointerId);move(e)}};
+plot.onpointermove=e=>{if(plot.hasPointerCapture(e.pointerId))move(e)};
+show();
+</script>
+</body>
+</html>

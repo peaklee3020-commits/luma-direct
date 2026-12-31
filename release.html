@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>新版 v0.4.16 · Luma Direct</title>
+<link rel="canonical" href="https://peaklee3020-commits.github.io/luma-direct/release.html">
+<meta name="theme-color" content="#f8fbfa"><meta name="referrer" content="no-referrer">
+<meta name="description" content="Luma Direct 0.4.16 这一版针对两种影响日常远控的问题。被控端显示器休眠后，重新直连可能只闪一下就退回主页。Windows 查看原色桌面时，重绘也可能丢失上一幅完整图像。建议两端都升级，继续使用原来的分辨率、补帧和传输设置。 项目网站">
+<meta property="og:title" content="新版 v0.4.16 · Luma Direct"><meta property="og:type" content="website">
+<meta property="og:image" content="https://peaklee3020-commits.github.io/luma-direct/media/v416/mac-sharing.png"><meta property="og:description" content="Luma Direct 0.4.16 这一版针对两种影响日常远控的问题。被控端显示器休眠后，重新直连可能只闪一下就退回主页。Windows 查看原色桌面时，重绘也可能丢失上一幅完整图像。建议两端都升级，继续使用原来的分辨率、补帧和传输设置。 项目网站">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="stylesheet" href="style.css"><script defer src="main.js"></script>
+</head><body class="doc">
+<a class="skip" href="#main">跳到正文</a>
+    <header class="top"><div class="wrap topbar">
+      <a class="brand" href="./"><img src="logo.png" alt="" width="35" height="35">Luma Direct</a>
+      <nav id="nav" aria-label="主导航">
+        <a href="index.html#features">产品优势</a>
+        <a href="index.html#start">快速开始</a>
+        <a href="docs.html">文档中心</a>
+        <a href="roadmap.html">未来计划</a>
+        <a class="mobileonly" href="english.html">English</a>
+      </nav>
+      <div class="actions">
+        <button class="find js" aria-label="搜索文档" aria-controls="finder" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0zm-2 5 6 6"/></svg><span>搜索文档</span><kbd>⌘ K</kbd></button>
+        <a class="repo" href="https://github.com/peaklee3020-commits/luma-direct" aria-label="GitHub 仓库"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a11.2 11.2 0 0 0-3.6 21.8c.6.1.8-.3.8-.6v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.4-1.3-1.7-1.3-1.7-1.1-.8.1-.8.1-.8 1.2.1 1.9 1.3 1.9 1.3 1 1.9 2.8 1.3 3.3 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.1v3.1c0 .3.2.7.8.6A11.2 11.2 0 0 0 12 1Z"/></svg><span>GitHub</span></a>
+        <button class="hamburger js" aria-controls="nav" aria-label="导航菜单" aria-expanded="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      </div>
+    </div></header>
+<main id="main" class="reading wrap">
+      <details class="side-mobile"><summary>文档导航 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><nav class="side" aria-label="文档导航"><strong>使用 Luma</strong><a href="docs.html">文档中心</a><a href="quickstart.html">快速开始</a><a href="install.html">下载与安装</a><a href="guide.html">使用手册</a><a href="troubleshooting.html">常见问题与排错</a><a href="security.html">安全与隐私</a><a href="english.html">English guide</a><strong>性能与开发</strong><a href="verification.html">性能验证</a><a href="display-check.html">Windows 显示检测</a><a href="build.html">源码构建</a><a href="contributing.html">参与贡献</a><a href="releasing.html">打包与发布</a><a href="site.html">搭建文档网站</a><strong>关于项目</strong><a href="release.html" aria-current="page">新版 v0.4.16</a><a href="changelog.html">版本记录</a><a href="roadmap.html">未来计划</a><a href="licensing.html">许可与分发</a><a href="license.html">许可全文</a></nav></details>
+      <nav class="side" aria-label="文档导航"><strong>使用 Luma</strong><a href="docs.html">文档中心</a><a href="quickstart.html">快速开始</a><a href="install.html">下载与安装</a><a href="guide.html">使用手册</a><a href="troubleshooting.html">常见问题与排错</a><a href="security.html">安全与隐私</a><a href="english.html">English guide</a><strong>性能与开发</strong><a href="verification.html">性能验证</a><a href="display-check.html">Windows 显示检测</a><a href="build.html">源码构建</a><a href="contributing.html">参与贡献</a><a href="releasing.html">打包与发布</a><a href="site.html">搭建文档网站</a><strong>关于项目</strong><a href="release.html" aria-current="page">新版 v0.4.16</a><a href="changelog.html">版本记录</a><a href="roadmap.html">未来计划</a><a href="licensing.html">许可与分发</a><a href="license.html">许可全文</a></nav>
+      <div class="paper"><div class="crumb"><a href="docs.html">文档</a><span>/</span>新版 v0.4.16</div>
+        <article class="prose"><h1 id="luma-direct-0416">Luma Direct 0.4.16</h1>
+<p>这一版针对两种影响日常远控的问题。被控端显示器休眠后，重新直连可能只闪一下就退回主页。Windows 查看原色桌面时，重绘也可能丢失上一幅完整图像。建议两端都升级，继续使用原来的分辨率、补帧和传输设置。</p>
+<p><a href="https://peaklee3020-commits.github.io/luma-direct/">项目网站</a> · <a href="https://peaklee3020-commits.github.io/luma-direct/quickstart.html">快速开始</a> · <a href="quality.html">在线画质对照</a> · <a href="guide.html">使用手册</a> · <a href="english.html">English</a> · <a href="verification.html">验证记录</a> · <a href="troubleshooting.html">常见故障</a></p>
+<p><strong><a href="https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.16/Luma-Direct-0.4.16-Windows-x64-Setup.exe">下载 Windows x64 安装包</a></strong> · <strong><a href="https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.16/Luma-Direct-0.4.16-macOS-Universal.dmg">下载 macOS 通用版</a></strong> · <a href="https://github.com/peaklee3020-commits/luma-direct/releases/download/v0.4.16/SHA256SUMS-0.4.16.txt">SHA-256</a></p>
+<h2 id="恢复桌面">恢复桌面</h2>
+<ul>
+<li>Mac 在已授权会话里尝试唤醒显示器。采集暂时不可用时保持连接，在等待画面与真实桌面间自动切换。系统明确报告没有在线显示器时，尝试建立临时虚拟主屏。接回实体屏或结束会话后释放临时屏。</li>
+<li>Windows 共享端进入锁屏、安全桌面或无可用显示输出时，暂停转发键鼠，等待用户桌面恢复。无实体显示器时，需由系统或受信任的驱动提供可用桌面。</li>
+<li>Windows 控制端如果在连接过程中自动收起主页，随后会话启动失败，会重新显示主页和失败原因。手动收起窗口仍保留在托盘。</li>
+<li>整机睡眠、系统尚未登录、FileVault 预启动和权限被撤销时，Luma 无法提供桌面。连接可能点亮实体屏，请留意现场隐私。登录和解锁仍由操作系统负责。</li>
+</ul>
+<h2 id="windows-画面">Windows 画面</h2>
+<p>原始尺寸、适应窗口及视频和原色交替时，程序保留一幅可重绘的完整图像。局部更新只应用到匹配的底图。该修复无需降低分辨率或关闭补帧。针对间歇性彩条，新增离线「RGB 原色重绘」检测，结果区分 DXGI 与 GDI。该工具使用内置测试图，不读取桌面。一次检测无法覆盖所有显卡、驱动和物理显示器。</p>
+<p>隔离 Wine 环境中的 1080p 测试持续 5 分钟，共提交 22,876 次，11,438 次重绘后逐像素比对全部一致。该结果只覆盖程序保留的图像，无法衡量显示器最终输出。</p>
+<h2 id="安装与校验">安装与校验</h2>
+<p>升级前请从菜单栏或托盘退出旧版，核对 SHA-256。Mac 采用本地签名，未公证，系统可能要求重新授予录屏、辅助功能或钥匙串权限。Windows 应用和安装包未做 Authenticode 签名。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>附件名结尾</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Windows-x64-Setup.exe</code></td>
+<td>Windows 10 / 11 x64 主程序，安装目录可选</td>
+</tr>
+<tr>
+<td><code>macOS-Universal.dmg</code></td>
+<td>macOS 13 及以上，支持 Apple Silicon 和 Intel</td>
+</tr>
+<tr>
+<td><code>Windows-x64-Display-Setup.exe</code></td>
+<td>可选的 Windows 虚拟显示驱动安装辅助工具</td>
+</tr>
+<tr>
+<td><code>Display-Check-Windows-x64.zip</code></td>
+<td>可选的离线显示检测，解压后运行</td>
+</tr>
+<tr>
+<td><code>Quality.html</code></td>
+<td>可离线查看的合成文字画质对照</td>
+</tr>
+<tr>
+<td><code>Source.tar.gz</code></td>
+<td>源码、文档、测试与构建脚本</td>
+</tr>
+<tr>
+<td><code>SHA256SUMS-0.4.16.txt</code></td>
+<td>六个文件的 SHA-256 摘要</td>
+</tr>
+</tbody>
+</table></div>
+<p>项目自有部分采用 <a href="license.html">Luma Direct No Capture 1.0</a>。这是基于 Apache 2.0 一般条款修改的独立源码公开许可，保留 NC 扩展。第 10.3 节明确禁止 Claude、Anthropic 及其母公司、子公司和关联公司使用。请阅读<a href="licensing.html">许可范围和第三方声明</a>。</p>
+</article><a class="source" href="https://github.com/peaklee3020-commits/luma-direct/blob/v0.4.16/docs/releases/v0.4.16.md"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a11.2 11.2 0 0 0-3.6 21.8c.6.1.8-.3.8-.6v-2.1c-3.2.7-3.9-1.3-3.9-1.3-.5-1.4-1.3-1.7-1.3-1.7-1.1-.8.1-.8.1-.8 1.2.1 1.9 1.3 1.9 1.3 1 1.9 2.8 1.3 3.3 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.1v3.1c0 .3.2.7.8.6A11.2 11.2 0 0 0 12 1Z"/></svg> 在 GitHub 查看源文件 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+        <nav class="turn" aria-label="上一篇与下一篇"><a class="back" href="site.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg> 搭建文档网站</a><a class="arrow" href="changelog.html">版本记录 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></nav>
+      </div>
+      <aside class="outline"><b>本页目录</b><a href="#恢复桌面">恢复桌面</a><a href="#windows-画面">Windows 画面</a><a href="#安装与校验">安装与校验</a></aside>
+    </main>
+<footer class="bottom"><div class="wrap">
+  <div class="footlinks">
+    <a class="brand" href="./"><img src="logo.png" alt="" width="30" height="30">Luma Direct</a>
+    <a href="https://github.com/peaklee3020-commits/luma-direct/releases/latest">下载 v0.4.16</a><a href="docs.html">文档</a>
+    <a href="security.html">安全</a><a href="licensing.html">许可与分发</a><a href="english.html">English</a>
+    <a href="https://github.com/peaklee3020-commits/luma-direct">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+  </div>
+  <div class="disclosure"><span>© 2026 peaklee3020-commits · <a href="license.html">Luma Direct No Capture License 1.0</a></span>
+    <span>源码公开 · 非 OSI 开源 · <a href="licensing.html#特别声明">Claude 与 Anthropic 相关限制</a></span></div>
+</div></footer>
+<dialog id="finder" aria-label="搜索文档">
+  <form method="dialog"><label><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0zm-2 5 6 6"/></svg><input type="search" placeholder="搜索文档，如 4K、剪贴板、无人值守" aria-label="输入关键词" autocomplete="off" autofocus></label>
+    <button type="submit" aria-label="关闭搜索"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M5 19 19 5"/></svg></button></form>
+  <div id="hits" aria-live="polite"></div>
+</dialog>
+</body></html>

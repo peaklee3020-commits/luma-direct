@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 650" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1=".1" y1=".1" x2=".9" y2=".9">
+      <stop stop-color="#82d5cf"/><stop offset=".44" stop-color="#c3efdc"/><stop offset=".78" stop-color="#e0f8de"/><stop offset="1" stop-color="#88cfd9"/>
+    </linearGradient>
+    <radialGradient id="glow"><stop stop-color="#fff7c5"/><stop offset="1" stop-color="#f0ffea" stop-opacity="0"/></radialGradient>
+    <linearGradient id="hills" x1="0" x2=".75" y1="0" y2="1">
+      <stop stop-color="#31a9a3"/><stop offset=".55" stop-color="#11878b"/><stop offset="1" stop-color="#08395a"/>
+    </linearGradient>
+    <linearGradient id="bank" x1="0" x2="1" y1="1" y2=".5">
+      <stop stop-color="#064454"/><stop offset=".5" stop-color="#177576"/><stop offset="1" stop-color="#32b6a3"/>
+    </linearGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2=".6" y2=".9">
+      <stop stop-color="#b8f5ea"/><stop offset="1" stop-color="#4ecaba"/>
+    </linearGradient>
+    <path id="line" d="M-15 85C100 84 207 41 321 38S548 110 698 94 830 30 940 45"/>
+    <path id="water" d="M-10 413C254 452 319 596 595 596S795 529 940 531"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H920V650H0Z"/>
+  <circle cx="758" cy="99" r="336" fill="url(#glow)"/>
+  <circle cx="770" cy="101" r="68" fill="#fffbe2" opacity=".92"/>
+  <g fill="none" stroke="white" opacity=".48">
+    <use href="#line"/><use href="#line" y="-7"/><use href="#line" y="-14"/><use href="#line" y="-21"/><use href="#line" y="-28"/><use href="#line" y="-35"/>
+  </g>
+  <path fill="#80cec0" d="M-10 138C101 136 143 32 287 136S483 358 621 239 836 168 940 70V620H-10Z"/>
+  <path fill="#45b7af" d="M-10 70C165 130 229 347 406 302 724 205 813 297 940 160V630H-10Z"/>
+  <path fill="url(#bank)" d="M-10 130C79 155 167 376 304 373S574 267 674 308 824 330 930 243V662H-10Z"/>
+  <path fill="url(#lake)" d="M-10 475C100 366 345 389 510 445S826 582 944 471V658H-10Z"/>
+  <path fill="url(#hills)" d="M-10 301C106 263 211 497 411 521S804 585 945 331V674H-10Z"/>
+  <path fill="url(#bank)" d="M-10 401C217 454 280 605 563 603S802 532 938 529V666H-10Z"/>
+  <g fill="none" stroke="#74dfc9" stroke-width="1.4" opacity=".41">
+    <use href="#water"/><use href="#water" y="9"/><use href="#water" y="18"/><use href="#water" y="27"/><use href="#water" y="36"/><use href="#water" y="45"/><use href="#water" y="54"/><use href="#water" y="63"/><use href="#water" y="72"/>
+  </g>
+</svg>
