@@ -12,12 +12,12 @@ static bool input(int id) {
     return id == WEB_NAME || id == RATE || id == PUNCH || id == NEW_PASSWORD || id == REPEAT_PASSWORD;
 }
 static bool heading(int id) {
-    return id == WEB_TITLE || id == WEB_ADDRESS_TITLE || id == WEB_TLS_TITLE || id == VIDEO_TITLE ||
+    return id == UPDATE_HEADING || id == WEB_TITLE || id == WEB_ADDRESS_TITLE || id == WEB_TLS_TITLE || id == VIDEO_TITLE ||
            id == INPUT_TITLE || id == LINK_TITLE || id == VERIFY_TITLE || id == NETWORK_TITLE ||
            id == TRUST_TITLE;
 }
 static bool note(int id) {
-    return (id >= WEB_NOTE && id <= WEB_FEEDBACK) || id == ACCESS_HINT || id == LOGIN_HINT ||
+    return id == UPDATE_VERSION || (id >= WEB_NOTE && id <= WEB_FEEDBACK) || id == ACCESS_HINT || id == LOGIN_HINT ||
            id == PERSONAL_HINT || id == ENROLL_HINT || id == ACCESS_FOOTER || id == SHARE_HINT ||
            id == TRUST_WARNING || (id >= RATE_NOTE && id <= PUNCH_NOTE);
 }
@@ -172,6 +172,11 @@ struct Form {
         RECT bounds{};
         GetClientRect(owner, &bounds);
         colorBox(dc, bounds, background);
+        if (GetDlgItem(owner, UPDATE_HEADING)) {
+            bounds.bottom = MulDiv(bounds.bottom, 112, 154);
+            colorBox(dc, bounds, paper);
+            return;
+        }
         for (RECT r : {RECT{11, 8, 240, 233}, RECT{251, 8, 481, 133}, RECT{251, 141, 481, 233}}) {
             r = {MulDiv(r.left, bounds.right, 492), MulDiv(r.top, bounds.bottom, 268),
                  MulDiv(r.right, bounds.right, 492), MulDiv(r.bottom, bounds.bottom, 268)};

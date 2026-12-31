@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 base=$(mktemp -d "$PWD/target/smoke.XXXXXXXX")
-image=dist/Luma-Direct-0.4.16-macOS-Universal.dmg
+image=dist/Luma-Direct-0.4.17-macOS-Universal.dmg
 mkdir -p "$base/Applications"
 hdiutil attach -readonly -noautoopen -nobrowse -plist "$image" > "$base/volume.plist"
 volume=$(python3 -c 'import plistlib,sys;print(next(d["mount-point"] for d in plistlib.load(open(sys.argv[1],"rb"))["system-entities"] if "mount-point" in d))' "$base/volume.plist")

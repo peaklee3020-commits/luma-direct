@@ -138,6 +138,7 @@ static Action* navItem(NSView* parent, NSString* symbol, NSString* title, id tar
 @property (nonatomic, strong) NSSearchField* search;
 @property (nonatomic, copy) NSString* previewDevice;
 @property (nonatomic, readonly) Action *addressButton, *refreshButton, *discoverButton;
+@property (nonatomic, readonly) Action* updateButton;
 @property (nonatomic, readonly) Panel* sessionPane;
 - (void)showSessionPane:(Panel*)pane selection:(Action*)selection;
 - (BOOL)navigateFromController:(NSControl*)control;
@@ -157,7 +158,7 @@ static Action* navItem(NSView* parent, NSString* symbol, NSString* title, id tar
 @implementation LDHome {
     Panel *_sidebar, *_logo, *_identity, *_line, *_form, *_strip, *_empty, *_divider, *_hostLight,
         *_devicePage;
-    NSTextField *_brand, *_version, *_ownerName, *_temporary, *_heading, *_emptyTitle, *_emptyDetail, *_pages,
+    NSTextField *_brand, *_ownerName, *_temporary, *_heading, *_emptyTitle, *_emptyDetail, *_pages,
         *_unlock;
     Action *_homeButton, *_copyIP, *_refresh, *_next, *_prev, *_discover;
     NSTextField* _connectedPeer;
@@ -172,12 +173,12 @@ static Action* navItem(NSView* parent, NSString* symbol, NSString* title, id tar
     self.fill = hex(0xfafafa);
     _sidebar = box(self, NSZeroRect, 0xf4f4f5);
     _divider = box(self, NSZeroRect, 0xe4e4e7);
-    _logo = box(_sidebar, NSMakeRect(23, 18, 30, 30), 0x18181b, 10);
+    _logo = box(_sidebar, NSMakeRect(16, 18, 30, 30), 0x18181b, 10);
     mark(_logo, _logo.bounds, @"display", 15, 0xffffff);
-    _brand = label(_sidebar, NSMakeRect(62, 21, 112, 24), @"Luma Direct", 15, 0x18181b, NSFontWeightBold);
-    _version = label(_sidebar, NSMakeRect(154, 24, 53, 21), @"v0.4.16", 11, 0x52525b);
-    _version.font = [NSFont monospacedSystemFontOfSize:10 weight:NSFontWeightRegular];
-    _version.alignment = NSTextAlignmentRight;
+    _brand = label(_sidebar, NSMakeRect(54, 22, 92, 24), @"Luma Direct", 14, 0x18181b, NSFontWeightBold);
+    _updateButton = button(_sidebar, NSZeroRect, @"检查更新", owner, @selector(updates:), 0xe9e9ed, 0x52525b);
+    _updateButton.font = [NSFont systemFontOfSize:11 weight:NSFontWeightMedium];
+    _updateButton.toolTip = [@"当前版本 " stringByAppendingString:str(luma::updates::currentVersion)];
     _homeButton = navItem(_sidebar, @"desktopcomputer", @"设备主页", self, @selector(resetSearch:), YES);
     _files = navItem(_sidebar, @"folder", @"文件与剪贴板", owner, @selector(files:));
     _web = navItem(_sidebar, @"globe", @"浏览器访问", owner, @selector(web:));
@@ -492,7 +493,7 @@ static Action* navItem(NSView* parent, NSString* symbol, NSString* title, id tar
     [_devicePage setBoundsOrigin:NSMakePoint(w, 0)];
     _sessionPane.frame = NSMakeRect(x, 0, d.mainWidth, h - 35);
     _divider.frame = NSMakeRect(w - 1, 0, 1, h);
-    _version.frame = NSMakeRect(w - 74, 24, 53, 21);
+    _updateButton.frame = NSMakeRect(w - 71, 21, 59, 24);
     int top = 67;
     int pitch = std::min(41, (d.localTop() - top - 4) / 5);
     for (NSView* b in @[ _homeButton, _files, _web, _access, _settings ]) {

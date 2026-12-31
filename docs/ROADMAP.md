@@ -28,6 +28,6 @@ Luma Direct 希望让一台电脑、一部手机都能方便地操作另一张�
 
 - 用更多 Windows 显卡和驱动实测 2K / 4K 文字、滚动和重绘，记录端到端延迟及高分位抖动。
 - 扩大锁屏、显示器待机和外接屏切换的实机测试范围，明确系统不再提供桌面时的边界。
-- 评估正式签名、macOS 公证和可独立校验的发行包，以简化升级。
+- 在[签名更新](UPDATES.md)基础上，评估 Developer ID、macOS 公证和 Windows Authenticode 签名。
 
 想参与测试或建议优先级，可以[提交功能建议](https://github.com/peaklee3020-commits/luma-direct/issues/new?template=feature_request.yml)。只需说明系统、设备类型、使用场景和预期结果。不要公开访问链接、地址、密码或未脱敏日志。

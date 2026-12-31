@@ -8,6 +8,10 @@ cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo clippy --locked --target x86_64-pc-windows-gnullvm -- -D warnings
 cargo test --locked -- --nocapture
+scripts/test-updates.sh
+if [[ -x "${RCODESIGN:-.tools/rcodesign/rcodesign}" ]] || command -v rcodesign >/dev/null; then
+    scripts/test-mac-signing.sh
+fi
 scripts/package.sh
 scripts/test-mac.sh
 scripts/test-mac-status.sh
@@ -88,6 +92,7 @@ if [[ -n "${WINE:-}" ]];then
     for view in 1234x694 1920x1080; do
         LUMA_TEST_VIEW=$view LUMA_SUSTAIN_EDGE=3840 python3 tests/detail-link.py scripts/test-sustain.sh --response --rtt 24 --uplink 100
     done
+    scripts/test-windows-update.sh
     scripts/verify-windows.sh --setup
     scripts/verify-windows.sh --stream
     scripts/verify-windows.sh --hd

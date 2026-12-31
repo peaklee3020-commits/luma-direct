@@ -8,6 +8,9 @@
 #include "finder-target.hpp"
 #include "login.hpp"
 #include "status-item.hpp"
+#include "../shared/update-ui.hpp"
+#include "update-fetch.hpp"
+#include "update-install.hpp"
 #include "../shared/binding.hpp"
 #include "../shared/access-ui.hpp"
 #include "../shared/web-ui.hpp"
@@ -402,6 +405,14 @@ struct LDRoute {
     } _homePress;
     double _lastWheel;
     LumaStatusItem* _tray;
+    std::unique_ptr<luma::updates::Client> _updater;
+    NSPanel* _updatePanel;
+    NSTextField *_updateHeading, *_updateDetail;
+    Action* _upgrade;
+    NSButton* _updateAutomatic;
+    NSMenuItem* _updateMenu;
+    NSTimer* _updateTimer;
+    BOOL _installRequested;
     std::weak_ptr<luma::Link> _parkRequest;
     BOOL _restoreOnDisconnect, _hideAfterHomeExit;
     Action *_minimizeButton, *_viewerHome;
@@ -434,6 +445,7 @@ struct LDRoute {
     EventHotKeyRef _stopKey;
     EventHandlerRef _stopHandler;
 }
+#include "update-ui.hpp"
 - (void)menus {
     auto menu = [NSMenu new];
     NSApp.mainMenu = menu;
@@ -442,6 +454,8 @@ struct LDRoute {
     [appItem.submenu addItemWithTitle:@"关于 Luma Direct"
                                action:@selector(orderFrontStandardAboutPanel:)
                         keyEquivalent:@""];
+    _updateMenu = [appItem.submenu addItemWithTitle:@"检查更新…" action:@selector(updates:) keyEquivalent:@""];
+    _updateMenu.target = self;
     [appItem.submenu addItemWithTitle:@"浏览器访问…" action:@selector(web:) keyEquivalent:@""].target = self;
     [appItem.submenu addItemWithTitle:@"性能与键鼠…" action:@selector(settings:) keyEquivalent:@","].target =
         self;
@@ -492,6 +506,8 @@ struct LDRoute {
         return action == @selector(terminate:);
     if (action == @selector(showHome:))
         return YES;
+    if (action == @selector(updates:))
+        return _updater && !_home.attachedSheet;
     if (action == @selector(showViewer:))
         return _player != nil;
     if (action == @selector(stopSharing:))
@@ -549,6 +565,7 @@ struct LDRoute {
         @"autoDiscover" : @YES,
         @"smoothing" : @YES,
         @"desktopColor" : @YES,
+        @"automaticUpdates" : @YES,
         @"recent" : @[]
     }];
     NSApp.appearance = [NSAppearance appearanceNamed:NSAppearanceNameAqua];
@@ -622,6 +639,10 @@ struct LDRoute {
     [self refresh:nil];
 #if !defined(LUMA_UI_TEST) && !defined(LUMA_VAULT_TEST)
     luma::resumeClipboardCache();
+    if (!getenv("LUMA_TEST_OFFLINE")) {
+        _updater = std::make_unique<luma::updates::Client>(LD_MAC, luma::updates::fetchMac, luma::updates::stageMac);
+        [self scheduleUpdate:15];
+    }
     __weak App* owner = self;
     [NSTimer scheduledTimerWithTimeInterval:3
                                     repeats:YES
@@ -655,6 +676,19 @@ struct LDRoute {
     if (!_browsing)
         [self browse:nil];
     snapshot(root, @"target/mac-ui.png");
+    {
+        [self buildUpdatePanel];
+        luma::updates::Snapshot demo{};
+        demo.phase = luma::updates::Phase::Available;
+        demo.info.size = 16400000;
+        strcpy(demo.info.version, "0.4.18");
+        const auto text = luma::updates::describe(demo, false);
+        _updateHeading.stringValue = str(text.title);
+        _updateDetail.stringValue = str(text.detail);
+        _upgrade.title = str(text.action);
+        snapshot(_updatePanel.contentView, @"target/mac-update.png");
+        _updatePanel = nil;
+    }
     if (_finder && !_finder->rows.empty()) {
         [root filter:root.tabs[NSInteger(luma::ui::Filter::Online)]];
         snapshot(root, @"target/mac-online.png");
@@ -3153,6 +3187,8 @@ struct LDRoute {
 }
 - (void)applicationWillTerminate:(NSNotification*)note {
     _terminating = YES;
+    [_updateTimer invalidate];
+    _updater.reset();
     [NSNotificationCenter.defaultCenter removeObserver:self name:luma::ime::resultNotification() object:nil];
     _parkRequest.reset();
 #if !defined(LUMA_VAULT_TEST) && !defined(LUMA_UI_TEST)
@@ -3182,6 +3218,15 @@ struct LDRoute {
 
 int main(int argc, const char* argv[]) {
     @autoreleasepool {
+        // Only wait for the process that actually launched this instance. No
+        // command-line flag changes sharing, install location or permissions.
+        if (argc == 3 && !strcmp(argv[1], "--relaunch-after-update")) {
+            pid_t original = getppid();
+            if (original > 1 && std::to_string(original) == argv[2]) {
+                for (int i = 0; i < 600 && getppid() == original; ++i)
+                    usleep(50000);
+            }
+        }
         if (argc == 2 && !strcmp(argv[1], "--check-install"))
             return luma::checkInstall();
         if (argc == 2 && !strcmp(argv[1], "--check-permissions")) {

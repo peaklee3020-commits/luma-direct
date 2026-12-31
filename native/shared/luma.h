@@ -1,5 +1,6 @@
 #pragma once
 #include <stddef.h>
+#include <stdbool.h>
 #include <stdint.h>
 
 #ifdef __cplusplus
@@ -7,6 +8,16 @@ extern "C" {
 #endif
 
 enum { LD_MAC = 1, LD_WINDOWS = 2, LD_PORT = 49327 };
+typedef struct {
+    uint64_t size;
+    char version[40];
+    char asset[96];
+} LDUpdateInfo;
+// 1 available, 0 current, -1 invalid metadata, -2 incomplete/unsigned release.
+int ld_update_latest(const uint8_t*, size_t, uint32_t platform, LDUpdateInfo*);
+bool ld_update_manifest(const LDUpdateInfo*, uint32_t platform, const uint8_t*, size_t,
+                        const uint8_t*, size_t, uint8_t hash[32]);
+bool ld_update_digest(const uint8_t*, size_t, const uint8_t hash[32]);
 enum {
     LD_AUTO = 0,
     LD_AVC = 1,

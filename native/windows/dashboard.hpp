@@ -227,6 +227,7 @@ void App::create() {
     push(PrevPage, L"上一页");
     push(NextPage, L"下一页");
     push(NavHome, L"设备主页");
+    push(SoftwareUpdates, L"检查更新");
     push(Files, L"文件与剪贴板");
     push(WebAccess, L"浏览器访问");
     push(Access, L"访问管理");
@@ -428,6 +429,7 @@ void App::layoutHome() {
         place(id, 15, top, nw - 31, pitch - 4);
         top += pitch;
     }
+    place(SoftwareUpdates, nw - 75, 20, 64, 25);
     place(Refresh, nw - 93, y + 10, 29, 29);
     place(CopyIP, nw - 62, y + 10, 29, 29);
     place(Addresses, 25, y + 48, nw - 51, 236);
@@ -564,10 +566,9 @@ void App::paintHome(HDC dc, RECT client) {
     if (visible(rect(0, 0, nw, h))) {
         colorBox(dc, rect(0, 0, nw, h), cloud);
         colorBox(dc, rect(nw - 1, 0, 1, h), line);
-        colorBox(dc, rect(23, 18, 30, 30), ink, 8);
-        glyph(dc, Monitor, 28, 23, 20, paper);
-        draw(dc, L"Luma Direct", nw < 224 ? regular : action, rect(63, 18, nw - 124, 29), ink);
-        draw(dc, L"v0.4.16", badge, rect(nw - 73, 20, 52, 25), muted, DT_RIGHT);
+        colorBox(dc, rect(16, 18, 30, 30), ink, 8);
+        glyph(dc, Monitor, 21, 23, 20, paper);
+        draw(dc, L"Luma Direct", nw < 224 ? regular : action, rect(54, 18, nw - 133, 29), ink);
         colorBox(dc, rect(15, y, nw - 31, 291), paper, 10, line);
         auto shareTitle = inbound.closing ? L"停止中"
                           : inbound.live  ? L"共享中"
@@ -735,6 +736,11 @@ void App::drawButton(DRAWITEMSTRUCT* b) {
         COLORREF stroke =
             id == NavHome || id == Browse || page || id == RestoreAuto || id == ParkHome ? line : 0;
         auto label = rawText(b->hwndItem);
+        if (id == SoftwareUpdates) {
+            behind = cloud;
+            bg = label == L"有新版" ? accent : line;
+            fg = label == L"有新版" ? paper : muted;
+        }
         if (copy)
             label = L"复制";
         if (tile) {

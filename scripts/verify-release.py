@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline verification of the six Luma release artifacts and source tree."""
+"""Verify six Luma release artifacts, their signed manifest and the source tree offline."""
 
 import argparse
 import hashlib
@@ -46,7 +46,13 @@ def markdown_links():
             local = ref
             if ref.startswith(REPO + "/releases/download/"):
                 version, _, name = ref.split("/releases/download/", 1)[1].partition("/")
-                require(version == "v" + VERSION and name in ARTIFACTS | {SUMS}, ref)
+                allowed = ARTIFACTS | {SUMS, SUMS + ".sig"}
+                if version in {"v0.4.15", "v0.4.16"}:
+                    # Historical reports and pinned bootstrap links keep their original filenames.
+                    allowed = {item.replace(VERSION, version[1:]) for item in ARTIFACTS | {SUMS}}
+                else:
+                    require(version == "v" + VERSION, ref)
+                require(name in allowed, ref)
                 references += 1
                 continue
             prefix = REPO + "/blob/v" + VERSION + "/"
@@ -172,10 +178,18 @@ def main():
     parser.add_argument("--dist", type=Path, default=ROOT / "dist")
     parser.add_argument("--revision", help="check every source file and mode against this Git commit")
     parser.add_argument("--docs-only", action="store_true", help="validate documentation links only")
+    parser.add_argument("--unsigned-local", action="store_true",
+                        help="check an unsigned developer build, never for publication")
     args = parser.parse_args()
     markdown_links()
     if not args.docs_only:
         manifest(args.dist)
+        if not args.unsigned_local:
+            signature = args.dist / (SUMS + ".sig")
+            require(signature.is_file() and not signature.is_symlink() and signature.stat().st_size == 64,
+                    "release signature missing or malformed")
+            subprocess.run(["node", str(ROOT / "scripts/update-sign.mjs"), "verify", str(args.dist / SUMS)],
+                           check=True)
         source(args.dist / (NAME + "-Source.tar.gz"), args.revision)
         notices(args.dist)
 

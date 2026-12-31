@@ -2,9 +2,17 @@
 
 [安装与升级](docs/INSTALL.md) · [全部发布](https://github.com/peaklee3020-commits/luma-direct/releases) · [验证环境](docs/VERIFICATION.md)
 
+## 0.4.17
+
+[发行说明](docs/releases/v0.4.17.md) · [升级指南](docs/UPDATES.md) · [验证记录](docs/VERIFICATION.md)
+
+- Windows 和 Mac 默认每天检查 GitHub 最新稳定版，可以关闭自动检查或手动检查。点击「升级并重启」后安装，保留设置和信任设备。
+- 升级前检查远控会话、清单签名和安装包摘要。安装时运行离线自检，覆盖失败时尝试恢复旧版。
+- Mac 发布包使用固定证书，保持应用身份。首次从临时签名迁移时可能仍需手动授权。
+
 ## 0.4.16
 
-[发行说明](docs/releases/v0.4.16.md) · [测试记录](docs/VERIFICATION.md) · [完整改动](https://github.com/peaklee3020-commits/luma-direct/compare/v0.4.15...v0.4.16)
+[发行说明](docs/releases/v0.4.16.md) · [测试记录](docs/VERIFICATION-0.4.16.md) · [完整改动](https://github.com/peaklee3020-commits/luma-direct/compare/v0.4.15...v0.4.16)
 
 - **共享端恢复。** Mac 在屏幕待机后尝试唤醒和重建采集。没有在线显示器时尝试虚拟主屏。Windows 在安全桌面或显示输出不可用时暂停转发操作，等待桌面恢复。
 - **控制端重绘。** Windows 保留完整图像，在原色、视频和预测帧之间切换时检查局部更新的底图。直连启动失败后可回到主页查看原因。

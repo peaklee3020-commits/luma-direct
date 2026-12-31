@@ -12,6 +12,8 @@
 - (void)disconnect:(id)sender;
 - (void)disconnectGuest:(id)sender;
 - (void)terminate:(id)sender;
+@optional
+- (void)updates:(id)sender;
 @end
 
 // An offscreen test supplies a button and menu without contacting NSStatusBar.
@@ -123,6 +125,8 @@ static NSImage* LDStatusImage(NSString* name, CGFloat size) {
     [menu addItem:NSMenuItem.separatorItem];
     _home = add(@"显示主页", @"house", @selector(showHome:));
     _viewer = add(@"返回远程桌面", @"display", @selector(showViewer:));
+    if ([owner respondsToSelector:@selector(updates:)])
+        add(@"检查更新…", @"arrow.down.circle", @selector(updates:));
     [menu addItem:NSMenuItem.separatorItem];
     _guest = add(@"断开来访连接", @"xmark.circle", @selector(disconnectGuest:));
     _share = add(@"开始共享", @"play.circle", @selector(share:));
