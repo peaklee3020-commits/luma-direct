@@ -49,6 +49,14 @@ echo 'user' > "$dir/Personal.txt"
 "$WINE" "$dir/LumaDirect.exe" --create
 "$WINE" reg add "$prefs" /v ShareNetwork /t REG_SZ /d NetBird /f >/dev/null
 "$WINE" reg query "$prefs" > "$work/before"
+# If the installer would reject the registered files, never close the running host.
+mv "$dir/THIRD_PARTY.txt" "$dir/notice.saved"
+echo "changed independently" > "$dir/THIRD_PARTY.txt"
+"$WINE" "$dir/LumaDirect.exe" --expect-blocked
+mv "$dir/notice.saved" "$dir/THIRD_PARTY.txt"
+"$WINE" reg add "$key" /v DisplayIcon /t REG_SZ /d Broken /f >/dev/null
+"$WINE" "$dir/LumaDirect.exe" --expect-blocked
+"$WINE" reg add "$key" /v DisplayIcon /t REG_SZ /d "$location\LumaDirect.exe" /f >/dev/null
 package 2
 cp "$setup" "$work/next.exe"
 python3 -c 'import sys,hashlib;sys.stdout.buffer.write(hashlib.sha256(open(sys.argv[1],"rb").read()).digest())' "$setup" > "$work/next.sha256"

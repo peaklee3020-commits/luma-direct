@@ -1921,7 +1921,7 @@ LRESULT CALLBACK viewProc(HWND w, UINT m, WPARAM p, LPARAM l) {
 LRESULT CALLBACK imageProc(HWND w, UINT m, WPARAM p, LPARAM l) {
     return app.imageMessage(w, m, p, l);
 }
-int run(HINSTANCE instance) {
+int run(HINSTANCE instance, bool updateFailed = false) {
     app.instance = instance;
     INITCOMMONCONTROLSEX controls{sizeof(controls), ICC_STANDARD_CLASSES | ICC_PROGRESS_CLASS};
     InitCommonControlsEx(&controls);
@@ -1955,10 +1955,16 @@ int run(HINSTANCE instance) {
         std::max(desk.top, (desk.bottom + desk.top - h) / 2), w, h, nullptr, nullptr, instance, nullptr);
     if (!window)
         return 2;
+    if (updateFailed)
+        chrome::label(app.control(SoftwareUpdates), L"升级失败");
     ShowWindow(window, SW_SHOWNORMAL);
     UpdateWindow(window);
     if (enabled(app.vault))
         app.begin(true);
+    // A rollback can happen with nobody at the keyboard. Do not block startup
+    // or the sharing event loop waiting for a local acknowledgement.
+    if (updateFailed && !app.bad)
+        app.message(L"升级未完成，已重新打开原版本。请检查安装位置和磁盘空间，或稍后再试。", true);
     MSG msg{};
     while (GetMessageW(&msg, nullptr, 0, 0) > 0) {
         if (app.filterSharedInput(msg.hwnd, msg.message, msg.wParam, msg.lParam))
@@ -2033,10 +2039,7 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE, LPWSTR arguments, int) {
         CloseHandle(singleton);
         return 0;
     }
-    if (arguments && !wcscmp(arguments, L"--update-failed"))
-        MessageBoxW(nullptr, L"升级未完成，已重新打开原版本。请检查磁盘空间或稍后再试。",
-                    L"Luma Direct · 软件更新", MB_ICONWARNING | MB_OK);
-    int rc = luma::run(h);
+    int rc = luma::run(h, arguments && !wcscmp(arguments, L"--update-failed"));
     CloseHandle(singleton);
     return rc;
 }

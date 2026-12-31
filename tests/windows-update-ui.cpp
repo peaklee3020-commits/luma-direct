@@ -44,13 +44,24 @@ int wmain(int argc, wchar_t** argv) {
         STARTUPINFOW si{};
         si.cb = sizeof(si);
         PROCESS_INFORMATION p{};
-        assert(CreateProcessW(argv[1], nullptr, nullptr, nullptr, FALSE, 0, nullptr, nullptr, &si, &p));
+        // A rollback must reach the main event loop without waiting for someone
+        // to dismiss a modal message. The second run also exercises that path.
+        wstring command = L"\"" + wstring(argv[1]) + L"\"";
+        if (launch)
+            command += L" --update-failed";
+        assert(
+            CreateProcessW(argv[1], command.data(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &si, &p));
         TestWindow main{p.dwProcessId, L"LumaHome"}, sheet{p.dwProcessId, L"#32770"};
         HWND home = main.wait();
-        assert(home);
+        if (!home) {
+            // Only clean up our own isolated test process if it is stalled.
+            TerminateProcess(p.hProcess, 1);
+            fputs("The installed client did not reach its home window unassisted\n", stderr);
+            return 1;
+        }
         auto button = GetDlgItem(home, UPDATE_ENTRY);
         assert(button && IsWindowVisible(button) && IsWindowEnabled(button));
-        assert(label(button) == L"检查更新");
+        assert(label(button) == (launch ? L"升级失败" : L"检查更新"));
         PostMessageW(button, BM_CLICK, 0, 0);
         HWND dialog = sheet.wait();
         assert(dialog && GetDlgItem(dialog, UPDATE_HEADING));

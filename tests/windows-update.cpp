@@ -37,6 +37,8 @@ int wmain(int argc, wchar_t** argv) {
     std::wstring action = argv[1];
     if (action == L"--check-install")
         return BUILD == 3 ? 1 : 0;
+    if (action == L"--expect-blocked")
+        return registeredInstallation() ? 1 : 0;
     if (action == L"--create") {
         createMockVault();
         verifyVault();

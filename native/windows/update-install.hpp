@@ -15,8 +15,42 @@ inline bool registeredInstallation() {
         _wcsicmp((std::wstring(location) + L"\\LumaDirect.exe").c_str(), exe) != 0)
         return false;
     auto attrs = GetFileAttributesW(location);
-    return attrs != INVALID_FILE_ATTRIBUTES && (attrs & FILE_ATTRIBUTE_DIRECTORY) &&
-           !(attrs & FILE_ATTRIBUTE_REPARSE_POINT);
+    if (attrs == INVALID_FILE_ATTRIBUTES || !(attrs & FILE_ATTRIBUTE_DIRECTORY) ||
+        (attrs & FILE_ATTRIBUTE_REPARSE_POINT))
+        return false;
+    // Match ReadRegistration and CheckOwned in windows.nsi before stopping an
+    // unattended host. An installer would otherwise reject the location after
+    // the app has exited. These ownership stamps never replace signature checks.
+    auto matches = [&](const std::wstring& name, const std::wstring& expected) {
+        wchar_t value[MAX_PATH + 8]{};
+        DWORD bytes = sizeof(value);
+        return RegGetValueW(HKEY_CURRENT_USER, key, name.c_str(), RRF_RT_REG_SZ, nullptr, value, &bytes) ==
+                   ERROR_SUCCESS &&
+               _wcsicmp(value, expected.c_str()) == 0;
+    };
+    const auto dir = std::wstring(location) + L"\\";
+    DWORD tracked = 0;
+    size = sizeof(tracked);
+    if (!matches(L"DisplayName", L"Luma Direct") || !matches(L"DisplayIcon", exe) ||
+        !matches(L"UninstallString", L"\"" + dir + L"Uninstall.exe\"") ||
+        RegGetValueW(HKEY_CURRENT_USER, key, L"TrackedFiles", RRF_RT_REG_DWORD, nullptr, &tracked, &size) !=
+            ERROR_SUCCESS ||
+        tracked != 1)
+        return false;
+    for (auto name : {L"LumaDirect.exe", L"THIRD_PARTY.txt", L"Uninstall.exe"}) {
+        WIN32_FILE_ATTRIBUTE_DATA data{};
+        if (!GetFileAttributesExW((dir + name).c_str(), GetFileExInfoStandard, &data) ||
+            (data.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT)) ||
+            data.nFileSizeHigh)
+            return false;
+        // NSIS writes both halves of FILETIME as signed 32-bit decimal numbers.
+        const auto time = data.ftLastWriteTime;
+        auto stamp = std::to_wstring(LONG(time.dwHighDateTime)) + L"." +
+                     std::to_wstring(LONG(time.dwLowDateTime)) + L"." + std::to_wstring(data.nFileSizeLow);
+        if (!matches(std::wstring(L"File.") + name, stamp))
+            return false;
+    }
+    return true;
 }
 
 inline std::wstring installerPath(bool create) {
